@@ -1,0 +1,147 @@
+{
+  "app_name": "PontiScore",
+  "personality": "1 iOS-Native Clean",
+  "personality_one_liner": "A premium, authoritative diagnostic tool that uses native iOS typography, clean layout, and restrained color to build instant credibility for B2B lead generation.",
+  "color": {
+    "surface": "#FAFAFA",
+    "onSurface": "#1A1C18",
+    "surfaceSecondary": "#F2F4F1",
+    "onSurfaceSecondary": "#3F4941",
+    "surfaceTertiary": "#E7EAE6",
+    "onSurfaceTertiary": "#2D362F",
+    "surfaceInverse": "#1A1C18",
+    "onSurfaceInverse": "#FAFAFA",
+    "brand": "#3A5A40",
+    "brandPrimary": "#3A5A40",
+    "onBrandPrimary": "#FFFFFF",
+    "brandSecondary": "#588157",
+    "onBrandSecondary": "#FFFFFF",
+    "brandTertiary": "#A3B18A",
+    "onBrandTertiary": "#1A1C18",
+    "success": "#344E41",
+    "onSuccess": "#FFFFFF",
+    "warning": "#DDA15E",
+    "onWarning": "#1A1C18",
+    "error": "#9C4A3B",
+    "onError": "#FFFFFF",
+    "border": "#E1E3DF",
+    "borderStrong": "#B8BCB5",
+    "divider": "#E1E3DF"
+  },
+  "typography": {
+    "displayFontFamily": "Plus Jakarta Sans",
+    "textFontFamily": "Geist",
+    "scale": {
+      "sm": 12,
+      "base": 14,
+      "lg": 16,
+      "xl": 20,
+      "2xl": 24
+    }
+  },
+  "spacing": {
+    "rule": "Generous vertical breathing room. Use 'lg' or 'xl' between sections. Avoid dense dashboard-style clustering. Content must remain the hero.",
+    "xs": 4,
+    "sm": 8,
+    "md": 12,
+    "lg": 16,
+    "xl": 24,
+    "2xl": 32,
+    "3xl": 48
+  },
+  "radius_tokens": {
+    "sm": 6,
+    "md": 12,
+    "lg": 20,
+    "pill": 999
+  },
+  "shadow_tier": 1,
+  "navigation": "stack_only",
+  "icon_set": "Ionicons",
+  "glassmorphism": {
+    "enabled": true,
+    "do's": [
+      "Use glass on sticky headers over scrolling content",
+      "Apply to the fixed bottom CTA container for lead generation or start button",
+      "Featured score cards if overlaid on an abstract background"
+    ],
+    "dont's": [
+      "Never apply glass to form inputs or general list cards",
+      "Do not use on the quiz question cards"
+    ]
+  },
+  "platform_libraries": {
+    "glass": {
+      "ios": "expo-glass-effect",
+      "android": "expo-blur",
+      "low_end_android_fallback": "solid surfaceSecondary"
+    },
+    "image": "expo-image",
+    "blur": "expo-blur",
+    "bottom_sheet": "@gorhom/bottom-sheet",
+    "animation": "react-native-reanimated",
+    "gesture": "react-native-gesture-handler"
+  },
+  "screens": [
+    {
+      "name": "Landing",
+      "purpose": "Introduce the digital presence diagnostic and build trust.",
+      "states": {
+        "loading": "Centered spinner",
+        "empty": "N/A",
+        "error": "Error loading page, retry button"
+      },
+      "layout": "Hero image at the top with a vertical gradient scrim overlay (transparent to 80% surfaceInverse). White or light text overlaid on the image stating the value prop ('Diagnostique a sua presença digital'). Fixed bottom container (glass or solid surface) with the 'Começar Diagnóstico' CTA sticky above the safe area."
+    },
+    {
+      "name": "Question",
+      "purpose": "Gather 10 data points with minimal cognitive load.",
+      "states": {
+        "loading": "Spinner",
+        "empty": "N/A",
+        "error": "N/A"
+      },
+      "layout": "Progress bar at the very top (0 to 100%). Large, legible question text centered. 4 large, touch-friendly option cards (Sim, Em grande parte, Parcialmente, Não) listed vertically. Options use surfaceSecondary and switch to brandPrimary border/tint upon selection. Auto-advance to next question with a soft fade or slide transition."
+    },
+    {
+      "name": "Dashboard",
+      "purpose": "Display the calculated PontiScore and capture the lead.",
+      "states": {
+        "loading": "Skeleton of the circular gauge and score cards",
+        "empty": "N/A",
+        "error": "Failed to calculate score, retry button"
+      },
+      "layout": "Top section: A prominent circular Skia/SVG gauge showing the 0-100 PontiScore, with a bold numeric value inside. Below gauge: Context text (e.g., tier/status). Middle section: Score breakdown by 5 Pillars (horizontal scroll or 2-column grid), Strengths (Pontos Fortes) and Weaknesses (Pontos Fracos) cards. Bottom section: A clean, premium Lead Capture form (Name, Company, Email, Phone) inside a surfaceSecondary card, with a 'Receber Sessão Estratégica' CTA button."
+    },
+    {
+      "name": "ThankYou",
+      "purpose": "Acknowledge the submission and set expectations.",
+      "states": {
+        "loading": "N/A",
+        "empty": "N/A",
+        "error": "N/A"
+      },
+      "layout": "Full-screen success layout. Centered success illustration or large checkmark, large 'Obrigado!' title, and a subtitle explaining that the team will get in touch. A secondary 'Voltar ao Início' button."
+    }
+  ],
+  "images": {
+    "landing_hero": {
+      "url": "https://images.pexels.com/photos/4386356/pexels-photo-4386356.jpeg",
+      "alt": "Clean minimalist business desk with a laptop, conveying premium digital agency presence"
+    },
+    "success_illustration": {
+      "url": "https://images.pexels.com/photos/1128207/pexels-photo-1128207.jpeg",
+      "alt": "Sleek office desk setup"
+    }
+  },
+  "instructions_to_main_agent": [
+    "Strictly follow the '1 iOS-Native Clean' personality guidelines. Do not make the app feel like a messy, dense dashboard. It should feel like a premium, high-ticket consulting tool.",
+    "Use a Sage/Moss Green palette to convey growth, success, and B2B corporate reliability instead of generic AI-blue or purple.",
+    "For the Question screens, use smooth React Native Reanimated transitions (fade or slide) to move between the 10 questions. Avoid jarring re-renders.",
+    "For the PontiScore gauge, use react-native-svg or Skia to draw a clean circular progress arc. The score (0-100) should be perfectly centered in the arc.",
+    "Ensure the CTA on the Landing screen is sticky at the bottom using a fixed container with safe-area padding.",
+    "The lead gen form on the Dashboard should have a single-column layout with labels above inputs and use 'surfaceTertiary' for the input backgrounds.",
+    "Never use raw hex colors in components; strictly map them from the design_guidelines.json theme object.",
+    "Use 'Plus Jakarta Sans' for headings and the PontiScore number, and 'Geist' for body text and form labels."
+  ]
+}
