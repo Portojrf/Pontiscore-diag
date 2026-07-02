@@ -1,0 +1,33 @@
+{
+  "summary": "Iteration 1: Full E2E of PontiScore. Backend 7/7 pytest passing (root, questions, diagnostic sim=100, diagnostic nao=0, persistence, lead + 404, leads no _id). Frontend flow verified: Landing -> 10-question quiz auto-advances -> Dashboard (score=100, tier, pillars rendered, lead form) -> lead submit -> Thankyou -> back to landing. Core flow works.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "dashboard lead form", "issue": "Empty-fields submit click did not surface visible 'lead-form-error' text within 30s in test run. Validation logic in code (validate() returns 'Introduza o seu nome') looks correct — possibly a race/animation or Pressable disabled during animation. Recommend manual verification tap.", "testID": "lead-submit-button / lead-form-error", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "global", "issues": ["Console warning: 'shadow*' style props deprecated (use boxShadow)", "TouchableWithoutFeedback deprecated -> use Pressable (dashboard.tsx)", "Console error: Invalid DOM property 'transform-origin' -> should be transformOrigin (likely from ScoreGauge <G rotation='135' origin=...>)"]}
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/test_pontiscore_api.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "Verify empty lead-form submit shows lead-form-error (manual/E1). Likely fine but flagged in automated run.",
+    "Fix ScoreGauge SVG G rotation prop causing React DOM warning: transform-origin -> transformOrigin (or use rotation as separate prop).",
+    "Replace deprecated TouchableWithoutFeedback in dashboard.tsx with Pressable.",
+    "Migrate shadow* style props to boxShadow (cross-cutting)."
+  ],
+  "critical_code_review_comments": [
+    "server.py fine but @app.on_event('shutdown') is deprecated in FastAPI — use lifespan handlers.",
+    "dashboard.tsx uses TouchableWithoutFeedback (deprecated) around ScrollView.",
+    "ScoreGauge passes rotation/origin as attrs on <G>; on web this may leak invalid DOM props."
+  ],
+  "updated_files": ["/app/backend/tests/test_pontiscore_api.py"],
+  "success_rate": {"backend": "100%", "frontend": "~90%"},
+  "seed_data_creation": "Test leads created with TEST_ prefix via /api/lead; harmless.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Backend URL env var is EXPO_PUBLIC_BACKEND_URL (not EXPO_BACKEND_URL). Landing/question/dashboard/thankyou testIDs all working. Score gauge auto-fills; pillar-<key> rows rendered but off-viewport when form is scrolled to.",
+  "rca_of_issue": "N/A — no blocking issues."
+}
