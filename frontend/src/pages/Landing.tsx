@@ -2,6 +2,7 @@ import { useNavigate } from "react-router-dom";
 import { ArrowRight, HelpCircle, Sparkles, Gauge, TrendingUp } from "lucide-react";
 
 import { useResponsive } from "@/hooks/useResponsive";
+import Footer from "@/components/Footer";
 import "./Landing.css";
 
 const STEPS = [
@@ -105,14 +106,20 @@ export default function Landing() {
           <div className="landing__hero">
             <div className="landing__hero-inner">{HeroContent}</div>
           </div>
-          <aside className="landing__right">{StepsBlock}</aside>
+          <aside className="landing__right">
+            {StepsBlock}
+            <Footer />
+          </aside>
         </section>
       ) : (
         <>
           <section className="landing__mobile-hero">
             <div className="landing__mobile-hero-inner">{HeroContent}</div>
           </section>
-          <section className="landing__body">{StepsBlock}</section>
+          <section className="landing__body">
+            {StepsBlock}
+            <Footer />
+          </section>
           <div className="landing__sticky-cta">
             <button
               type="button"

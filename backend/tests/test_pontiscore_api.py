@@ -60,12 +60,17 @@ def test_lead_and_404():
         "company": "TEST_Co",
         "email": "test@example.com",
         "diagnostic_id": d["id"],
+        "privacy_accepted": True,
+        "marketing_accepted": True,
     }
     r = requests.post(f"{BASE}/api/lead", json=lead)
     assert r.status_code == 200
     body = r.json()
     assert body["email_sent"] is False
     assert "id" in body
+    assert body["privacy_accepted"] is True
+    assert body["marketing_accepted"] is True
+    assert "consent_at" in body and body["consent_at"]
     r404 = requests.post(f"{BASE}/api/lead", json={**lead, "diagnostic_id": "bad-id"})
     assert r404.status_code == 404
 

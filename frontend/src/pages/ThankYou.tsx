@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { Check, Mail } from "lucide-react";
 
+import Footer from "@/components/Footer";
 import "./ThankYou.css";
 
 export default function ThankYou() {
@@ -31,6 +32,9 @@ export default function ThankYou() {
         >
           Voltar ao início
         </button>
+      </div>
+      <div className="ty__footer-wrap">
+        <Footer variant="dark" />
       </div>
     </main>
   );

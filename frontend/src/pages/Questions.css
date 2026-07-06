@@ -4,7 +4,8 @@
   padding: var(--sp-xl);
   background: var(--c-surface);
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
 }
 
 .quiz__inner {
@@ -12,6 +13,7 @@
   max-width: 640px;
   display: flex;
   flex-direction: column;
+  flex: 1;
 }
 
 .quiz__header {
@@ -165,4 +167,9 @@
 
 .quiz__animate {
   animation: ps-fade-in 0.32s ease-out both;
+}
+
+.quiz__footer {
+  align-self: stretch;
+  margin: 0 calc(var(--sp-xl) * -1) calc(var(--sp-xl) * -1);
 }

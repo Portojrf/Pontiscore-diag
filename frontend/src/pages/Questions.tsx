@@ -4,6 +4,7 @@ import { Check, ChevronLeft } from "lucide-react";
 
 import { api, type AnswerValue } from "@/lib/api";
 import { ANSWER_OPTIONS, QUESTIONS } from "@/data/questions";
+import Footer from "@/components/Footer";
 import "./Questions.css";
 
 export default function Questions() {
@@ -131,6 +132,9 @@ export default function Questions() {
             )}
           </div>
         )}
+      </div>
+      <div className="quiz__footer">
+        <Footer />
       </div>
     </main>
   );

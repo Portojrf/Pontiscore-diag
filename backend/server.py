@@ -7,7 +7,7 @@ import logging
 import io
 import base64
 from pathlib import Path
-from pydantic import BaseModel, Field, EmailStr
+from pydantic import BaseModel, Field, EmailStr, field_validator
 from typing import List, Optional, Dict
 import uuid
 from datetime import datetime, timezone
@@ -133,6 +133,19 @@ class LeadCreate(BaseModel):
     email: EmailStr
     phone: Optional[str] = None
     diagnostic_id: str
+    # RGPD — obrigatório aceitar a política de privacidade
+    privacy_accepted: bool
+    # Consentimento opcional para comunicações de marketing
+    marketing_accepted: bool = False
+
+    @field_validator("privacy_accepted")
+    @classmethod
+    def _privacy_must_be_accepted(cls, v: bool) -> bool:
+        if v is not True:
+            raise ValueError(
+                "É obrigatório aceitar a Política de Privacidade para submeter o formulário."
+            )
+        return v
 
 
 class LeadResponse(BaseModel):
@@ -144,6 +157,9 @@ class LeadResponse(BaseModel):
     diagnostic_id: str
     email_sent: bool
     created_at: str
+    privacy_accepted: bool
+    marketing_accepted: bool
+    consent_at: str
 
 
 # ---------- Utilities ----------
@@ -386,6 +402,7 @@ async def create_lead(payload: LeadCreate):
     if not diag:
         raise HTTPException(status_code=404, detail="Diagnostic not found")
 
+    now_iso = datetime.now(timezone.utc).isoformat()
     lead_doc = {
         "id": str(uuid.uuid4()),
         "name": payload.name.strip(),
@@ -393,7 +410,11 @@ async def create_lead(payload: LeadCreate):
         "email": payload.email,
         "phone": (payload.phone or "").strip() or None,
         "diagnostic_id": payload.diagnostic_id,
-        "created_at": datetime.now(timezone.utc).isoformat(),
+        "created_at": now_iso,
+        # RGPD — registo do consentimento (data/hora + escolhas do utilizador)
+        "privacy_accepted": bool(payload.privacy_accepted),
+        "marketing_accepted": bool(payload.marketing_accepted),
+        "consent_at": now_iso,
     }
 
     pdf_bytes = build_pdf(diag, lead_doc)

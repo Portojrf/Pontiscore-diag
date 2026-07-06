@@ -6,6 +6,8 @@ import Landing from "@/pages/Landing";
 import Questions from "@/pages/Questions";
 import Dashboard from "@/pages/Dashboard";
 import ThankYou from "@/pages/ThankYou";
+import Privacy from "@/pages/Privacy";
+import Terms from "@/pages/Terms";
 
 import "@/styles/global.css";
 
@@ -20,6 +22,8 @@ createRoot(rootEl).render(
         <Route path="/diagnostico" element={<Questions />} />
         <Route path="/resultado/:id" element={<Dashboard />} />
         <Route path="/obrigado" element={<ThankYou />} />
+        <Route path="/privacidade" element={<Privacy />} />
+        <Route path="/termos" element={<Terms />} />
         <Route path="*" element={<Landing />} />
       </Routes>
     </BrowserRouter>

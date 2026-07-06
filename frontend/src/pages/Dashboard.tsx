@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   AlertCircle,
   ArrowRight,
@@ -11,6 +11,7 @@ import {
 
 import { api, type DiagnosticResult } from "@/lib/api";
 import ScoreGauge from "@/components/ScoreGauge";
+import Footer from "@/components/Footer";
 import "./Dashboard.css";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -28,6 +29,8 @@ export default function Dashboard() {
   const [company, setCompany] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
+  const [privacyAccepted, setPrivacyAccepted] = useState(false);
+  const [marketingAccepted, setMarketingAccepted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -61,6 +64,8 @@ export default function Dashboard() {
     if (!name.trim()) return "Introduza o seu nome";
     if (!company.trim()) return "Introduza o nome da empresa";
     if (!EMAIL_RE.test(email.trim())) return "Email inválido";
+    if (!privacyAccepted)
+      return "Deve aceitar a Política de Privacidade para receber o relatório";
     return null;
   };
 
@@ -81,6 +86,8 @@ export default function Dashboard() {
         email: email.trim(),
         phone: phone.trim() || null,
         diagnostic_id: result.id,
+        privacy_accepted: privacyAccepted,
+        marketing_accepted: marketingAccepted,
       });
       navigate("/obrigado", { replace: true });
     } catch (err) {
@@ -270,6 +277,49 @@ export default function Dashboard() {
             </div>
           </div>
 
+          <div className="dash__consents">
+            <label className="dash__consent" data-testid="lead-privacy-label">
+              <input
+                type="checkbox"
+                className="dash__consent-input"
+                checked={privacyAccepted}
+                onChange={(e) => setPrivacyAccepted(e.target.checked)}
+                data-testid="lead-privacy-checkbox"
+                aria-required="true"
+                required
+              />
+              <span className="dash__consent-text">
+                Li e aceito a{" "}
+                <Link
+                  to="/privacidade"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="dash__consent-link"
+                  data-testid="lead-privacy-link"
+                >
+                  Política de Privacidade
+                </Link>{" "}
+                e autorizo o tratamento dos meus dados para receber o
+                relatório PontiScore.
+                <span className="dash__required" aria-hidden> *</span>
+              </span>
+            </label>
+
+            <label className="dash__consent" data-testid="lead-marketing-label">
+              <input
+                type="checkbox"
+                className="dash__consent-input"
+                checked={marketingAccepted}
+                onChange={(e) => setMarketingAccepted(e.target.checked)}
+                data-testid="lead-marketing-checkbox"
+              />
+              <span className="dash__consent-text">
+                Pretendo receber dicas, novidades e conteúdos sobre marketing
+                digital da PontiScore.
+              </span>
+            </label>
+          </div>
+
           {formError && (
             <p className="dash__form-error" data-testid="lead-form-error">{formError}</p>
           )}
@@ -277,7 +327,7 @@ export default function Dashboard() {
           <button
             type="submit"
             className="dash__submit"
-            disabled={submitting}
+            disabled={submitting || !privacyAccepted}
             data-testid="lead-submit-button"
           >
             {submitting ? (
@@ -289,9 +339,15 @@ export default function Dashboard() {
               </>
             )}
           </button>
+          <p className="dash__form-disclaimer" data-testid="lead-disclaimer">
+            Os seus dados serão tratados de forma confidencial e utilizados
+            apenas para gerar o seu relatório, prestar os serviços da
+            PontiScore e, caso autorize, enviar comunicações futuras.
+          </p>
           <p className="dash__form-hint">Sem compromisso. Resposta em 24h úteis.</p>
         </form>
       </div>
+      <Footer />
     </main>
   );
 }

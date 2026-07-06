@@ -40,6 +40,8 @@ export type LeadPayload = {
   email: string;
   phone: string | null;
   diagnostic_id: string;
+  privacy_accepted: boolean;
+  marketing_accepted: boolean;
 };
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
