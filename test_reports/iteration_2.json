@@ -1,0 +1,29 @@
+{
+  "summary": "Iteration 2: Full E2E on the newly-migrated Vite + React 19 + React Router v7 web app (Expo/React Native completely removed). Backend pytest 10/10 passing (root, questions=10+5, diagnostic sim=100, nao=0, grande_parte=70 persistence, lead+404, leads no _id, 404 for invalid diagnostic id, 400 for invalid answer value, 400 for missing answer). Frontend flow verified end-to-end on 390x844 mobile: landing -> /diagnostico -> 10 auto-advancing questions with progress '1 de 10'..'10 de 10' -> POST /api/diagnostic -> /resultado/:id -> gauge, tier 'Presenca digital de excelencia', 5 pillars (frequencia/alcance/estrategia/identidade/planeamento), lead form validation (empty -> 'Introduza o seu nome', bad email -> 'Email inválido'), successful submit -> /obrigado -> home button back to /. Desktop 1280 shows landing-start-button-desktop (mobile CTA hidden) and quiz back-button from Q1 returns to landing. Tablet 768 correctly uses mobile stacked layout with sticky CTA. Quiz back button navigates 2 de 10 -> 1 de 10 as expected. Invalid diagnostic id route renders error screen with Voltar ao inicio button (error copy in English from backend detail 'Diagnostic not found' — cosmetic).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "/resultado/:invalid-id", "issues": ["Error message shown to user is the backend English detail 'Diagnostic not found'. Consider translating to PT-PT ('Diagnóstico não encontrado') inside Dashboard.tsx catch block instead of relying on server detail."]},
+      {"screen": "Landing desktop >=1024", "issues": ["Hero title over the background photo has visibly low contrast in the top area (light grey title over light photo) at 1280x800. Consider adding a stronger gradient overlay on .landing__hero for readability."]}
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/test_pontiscore_api.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "(Optional/cosmetic) Localize 'Diagnostic not found' to PT-PT in Dashboard error rendering.",
+    "(Optional/cosmetic) Improve landing hero title contrast on desktop by strengthening gradient overlay on .landing__hero."
+  ],
+  "critical_code_review_comments": [
+    "server.py still uses deprecated @app.on_event('shutdown'); FastAPI recommends lifespan handlers. Non-blocking.",
+    "Dashboard.tsx surfaces backend English error string; wrap in localized message."
+  ],
+  "updated_files": ["/app/backend/tests/test_pontiscore_api.py"],
+  "success_rate": {"backend": "100% (10/10)", "frontend": "100% happy path"},
+  "seed_data_creation": "One TEST_ lead created via /api/lead (email test-e2e@example.com) plus TEST_John lead from pytest. All harmless.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Migration is complete — NO Expo/React Native code paths remain. Backend URL is same-origin via ingress + Vite proxy for /api/*. testIDs from problem statement all resolve. Iteration 1 flake (empty-submit not showing lead-form-error) no longer reproduces — the migration to native HTML form removed it.",
+  "rca_of_issue": "N/A — no bugs found."
+}

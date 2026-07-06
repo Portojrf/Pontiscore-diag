@@ -75,3 +75,23 @@ def test_leads_no_objectid():
     assert r.status_code == 200
     for lead in r.json().get("leads", []):
         assert "_id" not in lead
+
+
+def test_diagnostic_not_found():
+    r = requests.get(f"{BASE}/api/diagnostic/does-not-exist-xyz")
+    assert r.status_code == 404
+
+
+def test_diagnostic_invalid_answer_value():
+    payload = {"answers": [{"question_id": i, "value": "sim"} for i in range(1, 11)]}
+    payload["answers"][0]["value"] = "banana"
+    r = requests.post(f"{BASE}/api/diagnostic", json=payload)
+    # 400 from HTTPException in compute_result
+    assert r.status_code == 400
+
+
+def test_diagnostic_missing_answer():
+    # only 9 answers -> should raise 400
+    payload = {"answers": [{"question_id": i, "value": "sim"} for i in range(1, 10)]}
+    r = requests.post(f"{BASE}/api/diagnostic", json=payload)
+    assert r.status_code == 400

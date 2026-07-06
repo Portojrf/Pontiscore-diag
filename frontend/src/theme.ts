@@ -1,3 +1,8 @@
+/**
+ * PontiScore design tokens.
+ * Mirrors the palette / spacing used in the original Expo/React-Native version
+ * so the visual identity is preserved 1:1.
+ */
 export const theme = {
   color: {
     surface: "#FAFAFA",
@@ -5,64 +10,18 @@ export const theme = {
     surfaceSecondary: "#F2F4F1",
     onSurfaceSecondary: "#3F4941",
     surfaceTertiary: "#E7EAE6",
-    onSurfaceTertiary: "#2D362F",
     surfaceInverse: "#1A1C18",
     onSurfaceInverse: "#FAFAFA",
-    brand: "#3A5A40",
     brandPrimary: "#3A5A40",
     onBrandPrimary: "#FFFFFF",
     brandSecondary: "#588157",
-    onBrandSecondary: "#FFFFFF",
     brandTertiary: "#A3B18A",
-    onBrandTertiary: "#1A1C18",
     success: "#344E41",
-    onSuccess: "#FFFFFF",
     warning: "#DDA15E",
-    onWarning: "#1A1C18",
     error: "#9C4A3B",
-    onError: "#FFFFFF",
     border: "#E1E3DF",
     borderStrong: "#B8BCB5",
-    divider: "#E1E3DF",
   },
-  spacing: {
-    xs: 4,
-    sm: 8,
-    md: 12,
-    lg: 16,
-    xl: 24,
-    xxl: 32,
-    xxxl: 48,
-  },
-  radius: {
-    sm: 6,
-    md: 12,
-    lg: 20,
-    pill: 999,
-  },
-  font: {
-    display: undefined as unknown as string,
-    displayMedium: undefined as unknown as string,
-    body: undefined as unknown as string,
-    bodyMedium: undefined as unknown as string,
-    bodySemi: undefined as unknown as string,
-  },
-  weight: {
-    regular: "400" as const,
-    medium: "500" as const,
-    semi: "600" as const,
-    bold: "700" as const,
-    black: "800" as const,
-  },
-  fontSize: {
-    sm: 12,
-    base: 14,
-    lg: 16,
-    xl: 20,
-    xxl: 24,
-    xxxl: 32,
-    display: 48,
-  },
-};
+} as const;
 
-export type Theme = typeof theme;
+export type ThemeColor = keyof typeof theme.color;
