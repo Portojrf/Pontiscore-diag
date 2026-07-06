@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "frontend",
+    "name": "PontiScore",
     "slug": "frontend",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -9,19 +9,26 @@
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.emergent.pontiscorediag.wsg69j"
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#000000"
       },
-      "edgeToEdgeEnabled": true
+      "edgeToEdgeEnabled": true,
+      "package": "com.emergent.pontiscorediag.wsg69j"
     },
     "web": {
       "bundler": "metro",
       "output": "single",
-      "favicon": "./assets/images/favicon.png"
+      "favicon": "./assets/images/favicon.png",
+      "name": "PontiScore",
+      "shortName": "PontiScore",
+      "description": "Diagnostico digital premium para pequenas empresas",
+      "themeColor": "#3A5A40",
+      "backgroundColor": "#FAFAFA"
     },
     "plugins": [
       "expo-router",

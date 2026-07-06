@@ -66,6 +66,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: theme.spacing.lg,
+    maxWidth: 560,
+    alignSelf: "center",
+    width: "100%",
   },
   iconWrap: {
     width: 80,

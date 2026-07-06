@@ -19,6 +19,7 @@ import Svg, { Circle, G } from "react-native-svg";
 import Animated, { FadeInUp } from "react-native-reanimated";
 
 import { theme } from "@/src/theme";
+import { useResponsive } from "@/src/hooks/use-responsive";
 
 const BACKEND_URL = process.env.EXPO_PUBLIC_BACKEND_URL;
 
@@ -44,6 +45,7 @@ export default function Dashboard() {
   const params = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { isDesktop, isTablet } = useResponsive();
 
   const [result, setResult] = useState<DiagnosticResult | null>(null);
   const [loading, setLoading] = useState(true);
@@ -152,6 +154,7 @@ export default function Dashboard() {
           style={styles.root}
           contentContainerStyle={[
             styles.scrollContent,
+            (isDesktop || isTablet) && styles.scrollContentWide,
             { paddingTop: insets.top + theme.spacing.md, paddingBottom: insets.bottom + theme.spacing.xxl },
           ]}
           showsVerticalScrollIndicator={false}
@@ -430,6 +433,12 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingHorizontal: theme.spacing.xl,
     gap: theme.spacing.xl,
+  },
+  scrollContentWide: {
+    width: "100%",
+    maxWidth: 900,
+    alignSelf: "center",
+    paddingHorizontal: theme.spacing.xxl,
   },
   centered: { alignItems: "center", justifyContent: "center", flex: 1, gap: theme.spacing.md },
   loadingText: { color: theme.color.onSurfaceSecondary, marginTop: theme.spacing.sm },

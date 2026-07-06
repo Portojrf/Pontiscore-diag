@@ -20,12 +20,14 @@ import * as Haptics from "expo-haptics";
 
 import { theme } from "@/src/theme";
 import { ANSWER_OPTIONS, AnswerValue, QUESTIONS } from "@/src/constants/questions";
+import { useResponsive } from "@/src/hooks/use-responsive";
 
 const BACKEND_URL = process.env.EXPO_PUBLIC_BACKEND_URL;
 
 export default function Question() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { isDesktop, isTablet } = useResponsive();
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<number, AnswerValue>>({});
   const [selected, setSelected] = useState<AnswerValue | null>(null);
@@ -104,6 +106,7 @@ export default function Question() {
 
   return (
     <View style={[styles.root, { paddingTop: insets.top }]} testID="question-screen">
+      <View style={[styles.inner, (isDesktop || isTablet) && styles.innerWide]}>
       <View style={styles.header}>
         <Pressable onPress={goBack} hitSlop={12} testID="question-back-button">
           <Ionicons name="chevron-back" size={24} color={theme.color.onSurface} />
@@ -172,12 +175,20 @@ export default function Question() {
           )}
         </Animated.View>
       )}
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: theme.color.surface, paddingHorizontal: theme.spacing.xl },
+  inner: { flex: 1 },
+  innerWide: {
+    width: "100%",
+    maxWidth: 640,
+    alignSelf: "center",
+    paddingTop: theme.spacing.xl,
+  },
   header: {
     flexDirection: "row",
     alignItems: "center",
