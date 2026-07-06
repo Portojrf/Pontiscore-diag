@@ -6,7 +6,7 @@ import requests
 BASE = (
     os.environ["EXPO_PUBLIC_BACKEND_URL"].rstrip("/")
     if os.environ.get("EXPO_PUBLIC_BACKEND_URL")
-    else "https://pontiscore-diag.preview.emergentagent.com"
+    else "https://sme-health-check.preview.emergentagent.com"
 )
 
 
