@@ -8,12 +8,14 @@ import { fileURLToPath, URL } from "node:url";
 // - `/api` calls are proxied to the FastAPI backend on :8001 in dev, mirroring the
 //   Kubernetes ingress behaviour so relative fetches work identically in production
 //   (when deployed same-origin) and locally.
+const srcPath = fileURLToPath(new URL("./src", import.meta.url));
+
 export default defineConfig({
   plugins: [react()],
   resolve: {
-    alias: {
-      "@": fileURLToPath(new URL("./src", import.meta.url)),
-    },
+    alias: [
+      { find: "@", replacement: srcPath },
+    ],
   },
   server: {
     host: "0.0.0.0",
