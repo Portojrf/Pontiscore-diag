@@ -44,8 +44,9 @@ export default function Dashboard() {
         if (!cancelled) setResult(data);
       } catch (e) {
         if (!cancelled) {
-          const msg = e instanceof Error ? e.message : "Erro de ligação";
-          setLoadError(msg);
+          const raw = e instanceof Error ? e.message : "";
+          const isNotFound = /not found/i.test(raw) || /Diagnostic not found/i.test(raw);
+          setLoadError(isNotFound ? "Diagnóstico não encontrado" : (raw || "Erro de ligação"));
         }
       } finally {
         if (!cancelled) setLoading(false);

@@ -27,7 +27,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(26, 28, 24, 0.25) 0%, rgba(26, 28, 24, 0.85) 100%);
+  background: linear-gradient(100deg, rgba(26, 28, 24, 0.88) 0%, rgba(26, 28, 24, 0.72) 45%, rgba(26, 28, 24, 0.55) 100%);
 }
 
 .landing__hero-inner {
