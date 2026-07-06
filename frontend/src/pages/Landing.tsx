@@ -57,7 +57,7 @@ export default function Landing() {
             onClick={startQuiz}
             data-testid="landing-start-button-desktop"
           >
-            Começar Diagnóstico
+            Começar Diagnóstico Gratuito
             <ArrowRight size={18} />
           </button>
           <span className="landing__cta-hint">Gratuito. Cerca de 2 minutos.</span>
@@ -127,7 +127,7 @@ export default function Landing() {
               onClick={startQuiz}
               data-testid="landing-start-button"
             >
-              Começar Diagnóstico
+              Começar Diagnóstico Gratuito
               <ArrowRight size={18} />
             </button>
             <p className="landing__sticky-hint">Gratuito. Cerca de 2 minutos.</p>
