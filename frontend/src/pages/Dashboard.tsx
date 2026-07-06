@@ -116,7 +116,7 @@ export default function Dashboard() {
     <main className="dash">
       <div className="dash__inner">
         <header className="dash__header">
-          <p className="dash__eyebrow">O SEU PONTISCORE</p>
+          <p className="dash__eyebrow">PONTISCORE</p>
           <button
             type="button"
             className="dash__close"
@@ -206,7 +206,7 @@ export default function Dashboard() {
           <ul className="dash__benefits" style={{ listStyle: "none", padding: 0, margin: 0 }}>
             {[
               "Prioridades para os próximos 30 dias",
-              "Oportunidades de alcance e engagement",
+              "Oportunidades de alcance e interação",
               "Estratégia de geração de contactos",
             ].map((b) => (
               <li key={b} className="dash__benefit">

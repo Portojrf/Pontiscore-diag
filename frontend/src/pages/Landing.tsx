@@ -12,13 +12,13 @@ const STEPS = [
   },
   {
     Icon: Gauge,
-    title: "PontiScore imediato",
-    desc: "Pontuação 0-100 com detalhe por pilar da sua presença digital.",
+    title: "Resultado imediato",
+    desc: "Receba uma pontuação de 0 a 100 com uma análise detalhada de cada pilar da sua presença digital.",
   },
   {
     Icon: TrendingUp,
     title: "Plano de crescimento",
-    desc: "Receba pontos fortes, fracos e recomendações personalizadas.",
+    desc: "Descubra os pontos fortes da sua empresa, as oportunidades de melhoria e receba recomendações personalizadas.",
   },
 ];
 
@@ -38,13 +38,14 @@ export default function Landing() {
         className={`landing__title ps-anim-in ps-delay-1 ${isDesktop ? "landing__title--desktop" : ""}`}
         data-testid="landing-title"
       >
-        Diagnostique a sua presença digital em 2 minutos.
+        Descubra o potencial da sua presença digital em apenas 2 minutos.
       </h1>
       <p
         className={`landing__subtitle ps-anim-in ps-delay-2 ${isDesktop ? "landing__subtitle--desktop" : ""}`}
       >
-        Descubra o seu PontiScore e receba um plano de crescimento
-        personalizado para a sua empresa.
+        Descubra como está a presença digital da sua empresa e receba um plano
+        de ação personalizado para fortalecer a sua marca, atrair mais clientes
+        e impulsionar o crescimento do seu negócio.
       </p>
 
       {isDesktop && (

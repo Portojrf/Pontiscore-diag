@@ -94,7 +94,7 @@ export default function Questions() {
         {submitting ? (
           <div className="quiz__loading" data-testid="question-loading">
             <div className="ps-spinner" aria-hidden />
-            <p className="quiz__loading-text">A calcular o seu PontiScore…</p>
+            <p className="quiz__loading-text">A calcular o PontiScore…</p>
           </div>
         ) : (
           <div key={q.id} className="quiz__content quiz__animate">

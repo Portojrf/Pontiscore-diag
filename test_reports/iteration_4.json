@@ -1,0 +1,31 @@
+{
+  "summary": "Editorial PT-PT review pass. Backend: 16/16 pytest green (10 original + 6 new editorial regression tests in /app/backend/tests/test_editorial_pt.py) — verified exact question strings with diacritics (Q3 'visualizações', Q5 'estratégia de conteúdos', Q8 'publicações têm sempre uma chamada para ação'), pillar labels ('Frequência & Consistência', 'Alcance & Performance', 'Estratégia & Investimento', 'Identidade Visual', 'Planeamento & Conversão'), all-nao tier 'Presença digital frágil — agir agora', all-sim tier 'Presença digital de excelência', grande_parte tier 'Boa presença com espaço para escalar', parcialmente tier 'Presença em construção', and the three new low-level recommendation strings for Alcance, Planeamento and Identidade (full-text match). Frontend E2E: Desktop 1440 and Mobile 390 both render new landing title 'Descubra o potencial da sua presença digital em apenas 2 minutos.' and the new full subtitle. All three cards match exactly ('10 perguntas rápidas', 'Resultado imediato', 'Plano de crescimento') with the requested descriptions. Full quiz flow (10 x 'nao') → /resultado/:id: dashboard eyebrow reads 'PONTISCORE' (no 'O SEU'), tier displays 'Presença digital frágil — agir agora', pillar labels all show correct diacritics, all 5 recommendations render (including the three new low-level ones verbatim), and lead form benefits contain 'Oportunidades de alcance e interação' with no 'engagement' anywhere. Loading text 'A calcular o PontiScore…' verified in source (Questions.tsx:97) but not captured live because the /api/diagnostic call resolves faster than the 320ms auto-advance timeout — not a bug. Zero console errors, zero pageerrors. Resend email still off (RESEND_API_KEY blank) — pending user config, not a regression.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [],
+    "react_native_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_pontiscore_api.py",
+    "/app/backend/tests/test_editorial_pt.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "None. All editorial changes verified end-to-end. Optionally, when the user provides RESEND_API_KEY, re-run test_lead_and_404 to confirm email_sent=true path."
+  ],
+  "critical_code_review_comments": [
+    "server.py still uses deprecated @app.on_event('shutdown') (pre-existing, non-blocking).",
+    "Landing badge text 'Diagnóstico digital premium' already uses correct diacritics; nothing to change.",
+    "Loading text 'A calcular o PontiScore…' present in Questions.tsx:97 — confirmed correct even though the live spinner is too short-lived to reliably screenshot on fast networks."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_editorial_pt.py (new regression suite for PT-PT editorial strings)"
+  ],
+  "success_rate": {"backend": "100% (16/16 pytest)", "frontend": "100% (landing desktop+mobile, quiz flow, dashboard, lead form copy — all 15 UI assertions green, 0 console errors)"},
+  "seed_data_creation": "One diagnostic (all 'nao') stored via /api/diagnostic during E2E — no lead submitted this iteration.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Backend regression suite is in /app/backend/tests/ (test_pontiscore_api.py + test_editorial_pt.py, 16 tests total). For frontend E2E use testIDs: landing-title, landing-start-button (mobile), landing-start-button-desktop, question-option-nao/sim/parcialmente/grande_parte, question-loading, dashboard-tier, pillar-{frequencia|alcance|estrategia|identidade|planeamento}, lead-form, lead-name-input, lead-company-input, lead-email-input, lead-submit-button, dashboard-home-button. Dashboard eyebrow selector: '.dash__eyebrow' (text 'PONTISCORE'). Benefits selector: '.dash__benefit'. Recommendation text selector: '.dash__rec-text'. RESEND_API_KEY intentionally blank in backend/.env — /api/lead returns email_sent=false, which is expected."
+}
