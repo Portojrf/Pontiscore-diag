@@ -106,7 +106,7 @@ def test_leads_list_exposes_new_fields():
     assert r.status_code == 200
     leads = r.json().get("leads", [])
     # find the one we just created
-    match = next((l for l in leads if l.get("email") == "test_rgpd_list@example.com"), None)
+    match = next((ld for ld in leads if ld.get("email") == "test_rgpd_list@example.com"), None)
     assert match is not None, "just-created lead not found in /api/leads"
     assert match["privacy_accepted"] is True
     assert match["marketing_accepted"] is False
