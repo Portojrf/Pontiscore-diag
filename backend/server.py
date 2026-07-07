@@ -245,7 +245,7 @@ def build_pdf(result: dict, lead: Optional[dict] = None) -> bytes:
     C_BORDER = colors.HexColor("#E2E8F0")
 
     PAGE_W, PAGE_H = A4
-    HEADER_H = 34 * mm
+    HEADER_H = 26 * mm
     FOOTER_H = 16 * mm
     LEFT = 1.6 * cm
     RIGHT = 1.6 * cm
@@ -268,7 +268,7 @@ def build_pdf(result: dict, lead: Optional[dict] = None) -> bytes:
         if _logo_reader is not None:
             try:
                 iw, ih = _logo_reader.getSize()
-                target_h = 26 * mm
+                target_h = 18 * mm
                 target_w = target_h * (iw / ih) if ih else target_h
                 canv.drawImage(
                     _logo_reader,

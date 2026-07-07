@@ -23,7 +23,7 @@
 }
 
 .landing__brand-logo {
-  height: 140px;
+  height: 56px;
   width: auto;
   display: block;
 }
@@ -254,8 +254,8 @@
 }
 
 @media (max-width: 720px) {
-  .landing__topbar { padding: 10px var(--sp-lg); }
-  .landing__brand-logo { height: 100px; }
+  .landing__topbar { padding: 12px var(--sp-lg); }
+  .landing__brand-logo { height: 42px; }
   .landing__tagline { font-size: 13px; }
   .landing__section { padding: var(--sp-xl) var(--sp-lg) 140px; }
   .landing__aside { padding: var(--sp-lg); }
@@ -263,6 +263,6 @@
 
 @media (max-width: 480px) {
   .landing__title { font-size: 30px; }
-  .landing__brand-logo { height: 78px; }
-  .landing__tagline { font-size: 11px; letter-spacing: 0.1px; }
+  .landing__brand-logo { height: 36px; }
+  .landing__tagline { font-size: 12px; letter-spacing: 0.1px; }
 }
