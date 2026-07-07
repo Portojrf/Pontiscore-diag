@@ -646,11 +646,11 @@ def send_lead_emails(lead: dict, result: dict, pdf_bytes: bytes) -> bool:
         # Email to lead
         lead_html = f"""
         <div style="font-family: -apple-system, Helvetica, Arial, sans-serif; color:#1A1C18; max-width:560px; margin:0 auto;">
-          <h1 style="color:#3A5A40; margin-bottom:8px;">Olá {lead['name']},</h1>
+          <h1 style="color:#1B3A8B; margin-bottom:8px;">Olá {lead['name']},</h1>
           <p>Obrigado por completar o seu diagnóstico PontiScore.</p>
           <p>Anexamos o seu <b>Relatório Personalizado</b> com a pontuação por pilar,
           pontos fortes, pontos a melhorar e recomendações.</p>
-          <p style="background:#F2F4F1; padding:16px; border-radius:12px;">
+          <p style="background:#EEF2FA; padding:16px; border-radius:12px;">
             <b>PontiScore total:</b> {result['total_score']}/100<br/>
             <b>Nível:</b> {result['tier']}
           </p>
@@ -673,7 +673,7 @@ def send_lead_emails(lead: dict, result: dict, pdf_bytes: bytes) -> bool:
         # Admin notification
         admin_html = f"""
         <div style="font-family: -apple-system, Helvetica, Arial, sans-serif; color:#1A1C18;">
-          <h2 style="color:#3A5A40;">Nova lead PontiScore</h2>
+          <h2 style="color:#1B3A8B;">Nova lead PontiScore</h2>
           <ul>
             <li><b>Nome:</b> {lead['name']}</li>
             <li><b>Empresa:</b> {lead['company']}</li>
