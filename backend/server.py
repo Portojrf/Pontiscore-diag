@@ -245,7 +245,7 @@ def build_pdf(result: dict, lead: Optional[dict] = None) -> bytes:
     C_BORDER = colors.HexColor("#E2E8F0")
 
     PAGE_W, PAGE_H = A4
-    HEADER_H = 26 * mm
+    HEADER_H = 32 * mm
     FOOTER_H = 16 * mm
     LEFT = 1.6 * cm
     RIGHT = 1.6 * cm
@@ -264,20 +264,33 @@ def build_pdf(result: dict, lead: Optional[dict] = None) -> bytes:
     def draw_page_chrome(canv, _doc):
         canv.saveState()
 
-        # Logo (left)
+        # Logo (left) — sized by width to match landing layout
         if _logo_reader is not None:
             try:
                 iw, ih = _logo_reader.getSize()
-                target_h = 18 * mm
-                target_w = target_h * (iw / ih) if ih else target_h
+                target_w = 50 * mm
+                target_h = target_w * (ih / iw) if iw else target_w
+                # Cap so it fits nicely in the header band
+                max_h = HEADER_H - 4 * mm
+                if target_h > max_h:
+                    target_h = max_h
+                    target_w = target_h * (iw / ih) if ih else target_h
                 canv.drawImage(
                     _logo_reader,
                     LEFT,
-                    PAGE_H - HEADER_H + (HEADER_H - target_h) / 2,
+                    PAGE_H - HEADER_H + (HEADER_H - target_h) / 2 - 2,
                     width=target_w,
                     height=target_h,
                     mask="auto",
                     preserveAspectRatio=True,
+                )
+                # "Marketing Digital" small label under logo
+                canv.setFillColor(C_BRAND)
+                canv.setFont("Helvetica-Bold", 6.5)
+                canv.drawString(
+                    LEFT + 2,
+                    PAGE_H - HEADER_H + (HEADER_H - target_h) / 2 - 2 - 3.2 * mm,
+                    "MARKETING DIGITAL",
                 )
             except Exception:
                 pass

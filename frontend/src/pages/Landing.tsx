@@ -41,6 +41,7 @@ export default function Landing() {
               className="landing__brand-logo"
               data-testid="landing-brand-logo"
             />
+            <p className="landing__brand-sub">Marketing Digital</p>
           </div>
           <p className="landing__tagline">Diagnóstico Digital</p>
         </div>
