@@ -1,0 +1,37 @@
+{
+  "summary": "Focused frontend regression testing of the external-link fix (openExternal). The iframe-sandbox portion of the fix works as intended, but a CRITICAL top-level regression was discovered: clicking any social icon at the top-level opens the new tab AND destructively navigates the current tab to the social URL — the exact 'app deixou de funcionar' symptom, now reproducible outside the preview iframe. Root cause: window.open(url, '_blank', 'noopener,noreferrer') returns null on success per HTML spec, so `if (win) return;` never runs and the code falls through to window.location.assign(url). Iframe fix, react-router SPA nav, mailto passthrough and full E2E (Landing→Questions×10→Dashboard→submit→/obrigado) all pass.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {
+        "component": "external-link.ts / openExternal",
+        "issue": "TOP-LEVEL REGRESSION: window.open('_blank', 'noopener,noreferrer') returns null in Chromium (verified: {returnedNull: true, truthy: false}). The check `if (win) return;` therefore never returns even when the popup actually opens, so execution falls through to `window.location.assign(url)` and the current tab is navigated away from the app. Reproduced on live preview URL: single click on footer-instagram-link produces 2 tabs BOTH pointing to instagram.com, and the app is lost. This is the same destructive symptom the fix set out to prevent — moved from iframe context to top-level context.",
+        "testID": "footer-instagram-link / footer-facebook-link / footer-linkedin-link",
+        "priority": "CRITICAL"
+      }
+    ],
+    "integration_issues": [],
+    "design_issues": [],
+    "react_native_issues": []
+  },
+  "test_report_links": [
+    "/tmp/iframe-test.html (local iframe harness)",
+    "/tmp/iframe_after_clicks.png",
+    "/tmp/e2e_thankyou.png"
+  ],
+  "action_items": [
+    "Fix openExternal in /app/frontend/src/lib/external-link.ts: do NOT rely on the return value of window.open() when 'noopener' is passed — per HTML spec (and confirmed in Chromium) it returns null even on success. Suggested patch: `try { window.open(url, '_blank', 'noopener,noreferrer'); return; } catch { /* fall through to the iframe/top-level branches */ }` — or drop noopener from the feature-string and instead null-out `win.opener` manually so the truthy-check still works. Either way, the current fall-through to window.location.assign(url) at top-level MUST be avoided when window.open did not throw.",
+    "After patching, re-run: (1) sandboxed-iframe click on social icons still stays on the app + console.warn; (2) top-level click on social icons opens exactly ONE new tab and the ORIGINAL tab URL is unchanged (assert page.evaluate('location.href') equals the landing URL)."
+  ],
+  "critical_code_review_comments": [
+    "external-link.ts assumes window.open returns a WindowProxy on success. With the 'noopener' feature, WHATWG HTML spec dictates the return value is null. Chrome/Firefox/Safari all comply. The current implementation is therefore unable to distinguish 'popup blocked' from 'popup opened successfully' whenever noopener is used, and always treats it as blocked.",
+    "The good news: the code guards against destructive navigation *inside iframes* correctly, because in a sandboxed iframe without allow-popups the browser also blocks the popup, throws/returns null, and then the `inIframe` branch fires the console.warn. So the iframe symptom is fixed; the top-level regression is a new one introduced by the same code path."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (frontend only)", "frontend": "80% (4 of 5 scenarios pass; social icons at top-level fail with critical regression)"},
+  "seed_data_creation": "One diagnostic result was submitted via the E2E test (TEST QA / TEST Co / test-qa@example.com) — id logged in report at /resultado/e7f9b92e-7bdf-414c-aa49-700ffb703999.",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "To reproduce the top-level regression quickly: page.goto('https://sme-health-check.preview.emergentagent.com/'); page.on('framenavigated', ...); count = len(context.pages); click [data-testid=\"footer-instagram-link\"]; observe that context.pages becomes 2 AND page.evaluate('location.href') on the original page changes to instagram.com — that is the bug. To reproduce the iframe fix (which works): serve /tmp/iframe-test.html via `python3 -m http.server 9099` and page.goto('http://localhost:9099/iframe-test.html'); iframe stays on the app after the same click and console.warn 'External navigation blocked by iframe sandbox' is emitted.",
+  "rca_of_issue": "In /app/frontend/src/lib/external-link.ts line 22: `const win = window.open(url, '_blank', 'noopener,noreferrer');`. Per HTML spec §browsing-context/window.open, when the 'noopener' feature is present the return value is null even if the popup actually opened. Verified empirically in the preview: `window.open('about:blank','_blank','noopener,noreferrer')` → null; `window.open('about:blank','_blank')` → WindowProxy. Because `if (win) return;` therefore never returns at top-level, the code proceeds to the top-frame branch (skipped because window.top === window.self), then the `inIframe` branch (skipped, we're top-level), then finally executes `window.location.assign(url)` — destroying the app in the current tab. Net effect: for every social-icon click at top-level, the user sees 1 popup open AND the original tab navigates to the same social URL. Mitigation: remove reliance on the return value of window.open when noopener is used. Concrete fix (1–2 lines): `try { window.open(url, '_blank', 'noopener,noreferrer'); return; } catch { /* fall through to iframe/top-level guards */ }`. Alternatively, drop 'noopener' from the feature-string and set `win.opener = null` after open so the truthy check remains meaningful."
+}

@@ -4,10 +4,18 @@
  *  - Popup blockers requiring an explicit user-gesture `window.open`
  *  - Referrer/opener leaks (uses `noopener,noreferrer`)
  *
+ * IMPORTANT: when running inside an iframe (e.g. the Emergent dashboard preview)
+ * we must NEVER fall back to `window.location.assign` — that would navigate the
+ * app's own iframe away and appear as "the app stopped working". Instead, when
+ * both popup and top-navigation are blocked we log and give up gracefully so
+ * the app itself is preserved.
+ *
  * Fallback chain:
- *   1. window.open(url, '_blank')      — preferred (opens a new tab)
- *   2. window.top.location.assign(url) — if popups are fully blocked (e.g. sandboxed iframe)
- *   3. window.location.assign(url)     — last resort (same tab)
+ *   1. window.open(url, '_blank')          — preferred (opens a new tab)
+ *   2. window.top.location.assign(url)     — if popups are fully blocked and we
+ *                                            are allowed to break out of the frame
+ *   3a. (iframe context) console.warn      — silently give up; DO NOT self-navigate
+ *   3b. (top-level context) window.location.assign(url) — safe: no iframe to lose
  */
 export function openExternal(url: string): void {
   try {
@@ -16,6 +24,15 @@ export function openExternal(url: string): void {
   } catch {
     /* swallow — sandboxed iframes throw */
   }
+
+  let inIframe = false;
+  try {
+    inIframe = window.self !== window.top;
+  } catch {
+    // Accessing window.top itself may throw cross-origin — that means we ARE framed.
+    inIframe = true;
+  }
+
   try {
     const top = window.top;
     if (top && top !== window.self) {
@@ -25,6 +42,20 @@ export function openExternal(url: string): void {
   } catch {
     /* cross-origin top access blocked — fall through */
   }
+
+  if (inIframe) {
+    // We're inside a restrictive iframe (e.g. dashboard preview with a strict sandbox).
+    // Navigating `window.location` would replace the app itself. Prefer to do nothing
+    // and let the user open the link in a new tab manually.
+    // eslint-disable-next-line no-console
+    console.warn(
+      "[external-link] External navigation blocked by iframe sandbox. Open the app in its own tab to follow this link:",
+      url,
+    );
+    return;
+  }
+
+  // Top-level document — safe to navigate current tab as the last resort.
   window.location.assign(url);
 }
 
