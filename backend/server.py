@@ -14,10 +14,12 @@ from datetime import datetime, timezone
 
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import cm
+from reportlab.lib.units import cm, mm
 from reportlab.lib import colors
+from reportlab.lib.enums import TA_LEFT, TA_CENTER
 from reportlab.platypus import (
-    SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak
+    SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak,
+    KeepTogether, Flowable,
 )
 
 import resend
@@ -222,73 +224,389 @@ def compute_result(answers: List[Answer]) -> DiagnosticResult:
 
 
 def build_pdf(result: dict, lead: Optional[dict] = None) -> bytes:
+    """
+    Premium 2-page PDF report.
+    Layout: branded header strip + score hero + pillar bars + strengths/weaknesses
+    cards + numbered recommendations + full-width footer with contacts on every page.
+    """
     buf = io.BytesIO()
-    doc = SimpleDocTemplate(buf, pagesize=A4, topMargin=2 * cm, bottomMargin=2 * cm)
+
+    # ----- Palette (mirrors the web app tokens) -----
+    C_BRAND = colors.HexColor("#3A5A40")
+    C_BRAND_SECONDARY = colors.HexColor("#588157")
+    C_BRAND_TERTIARY = colors.HexColor("#A3B18A")
+    C_WARNING = colors.HexColor("#DDA15E")
+    C_ERROR = colors.HexColor("#9C4A3B")
+    C_INK = colors.HexColor("#1A1C18")
+    C_MUTED = colors.HexColor("#3F4941")
+    C_SURFACE_3 = colors.HexColor("#E7EAE6")
+    C_BORDER = colors.HexColor("#E1E3DF")
+
+    PAGE_W, PAGE_H = A4
+    HEADER_H = 18 * mm
+    FOOTER_H = 16 * mm
+    LEFT = 1.6 * cm
+    RIGHT = 1.6 * cm
+    CONTENT_W = PAGE_W - LEFT - RIGHT
+
+    # ----- Per-page decorations (header strip + footer with contacts) -----
+    def draw_page_chrome(canv, _doc):
+        canv.saveState()
+        # Header strip
+        canv.setFillColor(C_BRAND)
+        canv.rect(0, PAGE_H - HEADER_H, PAGE_W, HEADER_H, stroke=0, fill=1)
+        # Wordmark
+        canv.setFillColor(colors.white)
+        canv.setFont("Helvetica-Bold", 13)
+        canv.drawString(LEFT, PAGE_H - HEADER_H + 6.5 * mm, "PONTISCORE")
+        canv.setFont("Helvetica", 9)
+        canv.setFillColorRGB(1, 1, 1)
+        canv.drawRightString(
+            PAGE_W - RIGHT,
+            PAGE_H - HEADER_H + 6.5 * mm,
+            "Diagnóstico Digital",
+        )
+
+        # Footer separator + contacts
+        canv.setStrokeColor(C_BORDER)
+        canv.setLineWidth(0.4)
+        canv.line(LEFT, FOOTER_H + 2 * mm, PAGE_W - RIGHT, FOOTER_H + 2 * mm)
+
+        canv.setFillColor(C_MUTED)
+        canv.setFont("Helvetica", 8.5)
+        canv.drawString(LEFT, FOOTER_H - 3 * mm, "www.pontiscore.pt")
+        canv.drawCentredString(PAGE_W / 2, FOOTER_H - 3 * mm, "contacto@pontiscore.pt")
+        canv.drawRightString(PAGE_W - RIGHT, FOOTER_H - 3 * mm, "+351 961 472 598")
+
+        canv.setFont("Helvetica", 8)
+        canv.setFillColor(C_MUTED)
+        canv.drawString(LEFT, FOOTER_H - 7 * mm, "© PontiScore — Todos os direitos reservados")
+        canv.drawRightString(PAGE_W - RIGHT, FOOTER_H - 7 * mm, f"Página {canv.getPageNumber()}")
+
+        # Faint accent line under the header
+        canv.setFillColor(C_BRAND_TERTIARY)
+        canv.rect(0, PAGE_H - HEADER_H - 2, PAGE_W, 2, stroke=0, fill=1)
+        canv.restoreState()
+
+    doc = SimpleDocTemplate(
+        buf,
+        pagesize=A4,
+        leftMargin=LEFT,
+        rightMargin=RIGHT,
+        topMargin=HEADER_H + 8 * mm,
+        bottomMargin=FOOTER_H + 6 * mm,
+        title=f"Relatório PontiScore — {lead.get('company','')}" if lead else "Relatório PontiScore",
+        author="PontiScore",
+    )
+
+    # ----- Paragraph styles -----
     styles = getSampleStyleSheet()
+    S_TITLE = ParagraphStyle("Title", parent=styles["Normal"], fontName="Helvetica-Bold",
+                             fontSize=22, textColor=C_INK, leading=26, spaceAfter=4)
+    S_SUBTITLE = ParagraphStyle("Subtitle", parent=styles["Normal"], fontName="Helvetica",
+                                fontSize=11, textColor=C_MUTED, leading=14, spaceAfter=14)
+    S_EYEBROW = ParagraphStyle("Eyebrow", parent=styles["Normal"], fontName="Helvetica-Bold",
+                               fontSize=8.5, textColor=C_BRAND, leading=10,
+                               spaceAfter=6, spaceBefore=4)
+    S_H2 = ParagraphStyle("H2", parent=styles["Normal"], fontName="Helvetica-Bold",
+                          fontSize=13, textColor=C_INK, leading=16,
+                          spaceBefore=14, spaceAfter=8)
+    S_BODY = ParagraphStyle("Body", parent=styles["Normal"], fontName="Helvetica",
+                            fontSize=10, textColor=C_MUTED, leading=14)
+    S_SCORE_BIG = ParagraphStyle("ScoreBig", parent=styles["Normal"], fontName="Helvetica-Bold",
+                                 fontSize=64, textColor=colors.white, leading=70,
+                                 alignment=TA_CENTER)
+    S_SCORE_UNIT = ParagraphStyle("ScoreUnit", parent=styles["Normal"], fontName="Helvetica",
+                                  fontSize=11, textColor=colors.white, alignment=TA_CENTER,
+                                  leading=14)
+    S_TIER = ParagraphStyle("Tier", parent=styles["Normal"], fontName="Helvetica-Bold",
+                            fontSize=13, textColor=colors.white, alignment=TA_CENTER,
+                            leading=16, spaceBefore=4)
+    S_CARD_TITLE = ParagraphStyle("CardTitle", parent=styles["Normal"], fontName="Helvetica-Bold",
+                                  fontSize=11, textColor=C_INK, leading=13, spaceAfter=6)
+    S_CARD_ITEM = ParagraphStyle("CardItem", parent=styles["Normal"], fontName="Helvetica",
+                                 fontSize=9.5, textColor=C_MUTED, leading=13, spaceAfter=2)
+    S_REC_TEXT = ParagraphStyle("RecText", parent=styles["Normal"], fontName="Helvetica",
+                                fontSize=10, textColor=C_INK, leading=14)
+    S_REC_LABEL = ParagraphStyle("RecLabel", parent=styles["Normal"], fontName="Helvetica-Bold",
+                                 fontSize=8.5, textColor=C_BRAND, leading=11, spaceAfter=2)
+    S_QUOTE = ParagraphStyle("Quote", parent=styles["Normal"], fontName="Helvetica-Oblique",
+                             fontSize=9.5, textColor=C_MUTED, leading=13, spaceBefore=6)
 
-    brand = colors.HexColor("#3A5A40")
-    ink = colors.HexColor("#1A1C18")
-    muted = colors.HexColor("#3F4941")
+    # ----- Score colour based on value -----
+    total = int(result.get("total_score", 0))
+    if total >= 80:
+        score_color = C_BRAND
+    elif total >= 60:
+        score_color = C_BRAND_SECONDARY
+    elif total >= 40:
+        score_color = C_WARNING
+    else:
+        score_color = C_ERROR
 
-    styles.add(ParagraphStyle(name="H1", fontName="Helvetica-Bold", fontSize=24, textColor=brand, spaceAfter=12))
-    styles.add(ParagraphStyle(name="H2", fontName="Helvetica-Bold", fontSize=16, textColor=ink, spaceBefore=14, spaceAfter=8))
-    styles.add(ParagraphStyle(name="Body", fontName="Helvetica", fontSize=11, textColor=muted, leading=16))
-    styles.add(ParagraphStyle(name="Score", fontName="Helvetica-Bold", fontSize=48, textColor=brand, alignment=1))
-    styles.add(ParagraphStyle(name="Tier", fontName="Helvetica", fontSize=12, textColor=muted, alignment=1, spaceAfter=16))
+    # ==================== FLOWABLES ====================
+    story: List = []
 
-    story = []
-    story.append(Paragraph("Relatório PontiScore", styles["H1"]))
+    # --- Intro block ---
+    story.append(Paragraph("RELATÓRIO DE DIAGNÓSTICO", S_EYEBROW))
+    story.append(Paragraph("O seu Diagnóstico Digital", S_TITLE))
     if lead:
-        story.append(Paragraph(f"Preparado para <b>{lead.get('name','')}</b> — {lead.get('company','')}", styles["Body"]))
+        prep = f"Preparado para <b>{lead.get('name','')}</b> — {lead.get('company','')}"
+        story.append(Paragraph(prep, S_SUBTITLE))
+    now_str = datetime.now(timezone.utc).strftime("%d/%m/%Y")
+    story.append(Paragraph(f"Data de emissão: {now_str}", S_BODY))
     story.append(Spacer(1, 12))
 
-    story.append(Paragraph(f"{result['total_score']} / 100", styles["Score"]))
-    story.append(Paragraph(result["tier"], styles["Tier"]))
-
-    story.append(Paragraph("Pontuação por Pilar", styles["H2"]))
-    data = [["Pilar", "Pontuação"]]
-    for p in result["pillar_scores"]:
-        data.append([p["label"], f"{p['score']}/100"])
-    tbl = Table(data, colWidths=[11 * cm, 4 * cm])
-    tbl.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), brand),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
-        ("FONTSIZE", (0, 0), (-1, -1), 11),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
-        ("TOPPADDING", (0, 0), (-1, -1), 8),
-        ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.HexColor("#F2F4F1"), colors.white]),
-        ("GRID", (0, 0), (-1, -1), 0.25, colors.HexColor("#E1E3DF")),
+    # --- Score hero (dark green panel with big number + tier) ---
+    score_inner = Table(
+        [
+            [Paragraph(f"{total}", S_SCORE_BIG)],
+            [Paragraph("de 100 pontos", S_SCORE_UNIT)],
+            [Paragraph(result["tier"], S_TIER)],
+        ],
+        colWidths=[CONTENT_W - 2 * cm],
+    )
+    score_inner.setStyle(TableStyle([
+        ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        ("TOPPADDING", (0, 0), (-1, -1), 0),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
     ]))
-    story.append(tbl)
+
+    hero = Table([[score_inner]], colWidths=[CONTENT_W])
+    hero.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, -1), score_color),
+        ("TOPPADDING", (0, 0), (-1, -1), 18),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 18),
+        ("LEFTPADDING", (0, 0), (-1, -1), 20),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 20),
+        ("ROUNDEDCORNERS", [8, 8, 8, 8]),
+    ]))
+    story.append(hero)
     story.append(Spacer(1, 16))
 
-    if result["strengths"]:
-        story.append(Paragraph("Pontos Fortes", styles["H2"]))
-        for s in result["strengths"]:
-            story.append(Paragraph(f"• {s}", styles["Body"]))
-        story.append(Spacer(1, 8))
+    # --- Pillar scores as bar chart rows ---
+    story.append(Paragraph("Pontuação por Pilar", S_H2))
 
-    if result["weaknesses"]:
-        story.append(Paragraph("Pontos a Melhorar", styles["H2"]))
-        for w in result["weaknesses"]:
-            story.append(Paragraph(f"• {w}", styles["Body"]))
-        story.append(Spacer(1, 8))
+    bar_track_w = 8.5 * cm  # width of the bar track
+    for p in result["pillar_scores"]:
+        pct = max(0, min(100, int(p["score"])))
+        fill_w = bar_track_w * (pct / 100.0) if pct > 0 else 0.01
+        if pct >= 75:
+            bar_color = C_BRAND
+        elif pct >= 50:
+            bar_color = C_BRAND_SECONDARY
+        elif pct >= 25:
+            bar_color = C_WARNING
+        else:
+            bar_color = C_ERROR
 
-    story.append(Paragraph("Recomendações Personalizadas", styles["H2"]))
-    for rec in result["recommendations"]:
-        story.append(Paragraph(f"• {rec}", styles["Body"]))
-        story.append(Spacer(1, 4))
+        # Bar visual: a Table with 1 row: [fill | empty]
+        bar_row = Table(
+            [[""] if fill_w <= 0 else [["", ""]]],
+            colWidths=[fill_w, bar_track_w - fill_w] if fill_w > 0 else [bar_track_w],
+            rowHeights=[5 * mm],
+        )
+        if fill_w > 0:
+            bar_row = Table(
+                [["", ""]],
+                colWidths=[fill_w, bar_track_w - fill_w],
+                rowHeights=[5 * mm],
+            )
+            bar_row.setStyle(TableStyle([
+                ("BACKGROUND", (0, 0), (0, 0), bar_color),
+                ("BACKGROUND", (1, 0), (1, 0), C_SURFACE_3),
+                ("LEFTPADDING", (0, 0), (-1, -1), 0),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+                ("TOPPADDING", (0, 0), (-1, -1), 0),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
+                ("ROUNDEDCORNERS", [3, 3, 3, 3]),
+            ]))
+        else:
+            bar_row = Table([[""]], colWidths=[bar_track_w], rowHeights=[5 * mm])
+            bar_row.setStyle(TableStyle([
+                ("BACKGROUND", (0, 0), (-1, -1), C_SURFACE_3),
+                ("LEFTPADDING", (0, 0), (-1, -1), 0),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+                ("ROUNDEDCORNERS", [3, 3, 3, 3]),
+            ]))
 
-    story.append(Spacer(1, 20))
+        label_p = Paragraph(f"<b>{p['label']}</b>", ParagraphStyle(
+            "PillarLabel", fontName="Helvetica-Bold", fontSize=10, textColor=C_INK, leading=12,
+        ))
+        score_p = Paragraph(f"<b>{pct}</b><font size=8 color='#3F4941'> / 100</font>",
+                            ParagraphStyle("PillarScore", fontName="Helvetica-Bold",
+                                           fontSize=13, textColor=bar_color,
+                                           alignment=TA_LEFT, leading=15))
+
+        row = Table(
+            [[label_p, score_p], [bar_row, ""]],
+            colWidths=[bar_track_w, CONTENT_W - bar_track_w - 4],
+        )
+        row.setStyle(TableStyle([
+            ("SPAN", (0, 1), (1, 1)),
+            ("VALIGN", (0, 0), (-1, 0), "BOTTOM"),
+            ("VALIGN", (0, 1), (-1, 1), "TOP"),
+            ("LEFTPADDING", (0, 0), (-1, -1), 0),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+            ("TOPPADDING", (0, 0), (-1, 0), 0),
+            ("BOTTOMPADDING", (0, 0), (-1, 0), 3),
+            ("TOPPADDING", (0, 1), (-1, 1), 0),
+            ("BOTTOMPADDING", (0, 1), (-1, 1), 10),
+        ]))
+        story.append(row)
+
+    story.append(Spacer(1, 8))
+
+    # --- Strengths + Weaknesses side-by-side cards ---
+    strengths = result.get("strengths") or []
+    weaknesses = result.get("weaknesses") or []
+
+    def _card(title: str, items: List[str], accent_hex: str, tint, empty_msg: str):
+        inner = [
+            [Paragraph(f'<font color="{accent_hex}">■</font>  <b>{title}</b>', S_CARD_TITLE)],
+        ]
+        if items:
+            for it in items:
+                inner.append([Paragraph(f"• {it}", S_CARD_ITEM)])
+        else:
+            inner.append([Paragraph(f"<i>{empty_msg}</i>", S_CARD_ITEM)])
+
+        card = Table(inner, colWidths=[(CONTENT_W - 8) / 2])
+        card.setStyle(TableStyle([
+            ("BACKGROUND", (0, 0), (-1, -1), tint),
+            ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ("LEFTPADDING", (0, 0), (-1, -1), 10),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 10),
+            ("TOPPADDING", (0, 0), (-1, -1), 8),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+            ("ROUNDEDCORNERS", [8, 8, 8, 8]),
+        ]))
+        return card
+
+    strengths_card = _card(
+        "Pontos Fortes", strengths, "#3A5A40",
+        colors.HexColor("#EEF2EA"), "Ainda sem pontos fortes destacados.",
+    )
+    weakness_card = _card(
+        "Oportunidades de Melhoria", weaknesses, "#DDA15E",
+        colors.HexColor("#FBF3E6"), "Sem áreas críticas identificadas.",
+    )
+
+    sw_row = Table(
+        [[strengths_card, weakness_card]],
+        colWidths=[(CONTENT_W - 8) / 2, (CONTENT_W - 8) / 2],
+    )
+    sw_row.setStyle(TableStyle([
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("LEFTPADDING", (0, 0), (0, 0), 0),
+        ("RIGHTPADDING", (1, 0), (1, 0), 0),
+        ("LEFTPADDING", (1, 0), (1, 0), 4),
+        ("RIGHTPADDING", (0, 0), (0, 0), 4),
+    ]))
+    story.append(KeepTogether(sw_row))
+
+    # Force page 2 for recommendations to breathe
+    story.append(PageBreak())
+
+    # --- Recommendations (numbered) ---
+    story.append(Paragraph("PLANO DE CRESCIMENTO", S_EYEBROW))
+    story.append(Paragraph("Recomendações Personalizadas", S_TITLE))
     story.append(Paragraph(
-        "Este relatório foi gerado automaticamente pelo PontiScore. "
-        "Para uma sessão estratégica gratuita, responda ao email de confirmação.",
-        styles["Body"]
+        "Ações prioritárias baseadas no seu diagnóstico, organizadas por pilar.",
+        S_SUBTITLE,
     ))
 
-    doc.build(story)
+    for i, rec in enumerate(result["recommendations"], start=1):
+        if ":" in rec:
+            pillar_lbl, rec_text = rec.split(":", 1)
+            rec_text = rec_text.strip()
+        else:
+            pillar_lbl, rec_text = "", rec
+
+        num_cell = Table(
+            [[Paragraph(f"<font color='white'><b>{i:02d}</b></font>", ParagraphStyle(
+                "num", fontName="Helvetica-Bold", fontSize=13, alignment=TA_CENTER,
+                textColor=colors.white, leading=15,
+            ))]],
+            colWidths=[11 * mm], rowHeights=[11 * mm],
+        )
+        num_cell.setStyle(TableStyle([
+            ("BACKGROUND", (0, 0), (-1, -1), C_BRAND),
+            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+            ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+            ("LEFTPADDING", (0, 0), (-1, -1), 0),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+            ("TOPPADDING", (0, 0), (-1, -1), 0),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
+            ("ROUNDEDCORNERS", [22, 22, 22, 22]),
+        ]))
+
+        text_parts = []
+        if pillar_lbl:
+            text_parts.append(Paragraph(pillar_lbl.upper(), S_REC_LABEL))
+        text_parts.append(Paragraph(rec_text, S_REC_TEXT))
+
+        rec_table = Table(
+            [[num_cell, text_parts]],
+            colWidths=[13 * mm, CONTENT_W - 13 * mm],
+        )
+        rec_table.setStyle(TableStyle([
+            ("VALIGN", (0, 0), (0, 0), "TOP"),
+            ("VALIGN", (1, 0), (1, 0), "TOP"),
+            ("LEFTPADDING", (0, 0), (0, 0), 0),
+            ("RIGHTPADDING", (0, 0), (0, 0), 8),
+            ("LEFTPADDING", (1, 0), (1, 0), 0),
+            ("TOPPADDING", (0, 0), (-1, -1), 0),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 14),
+        ]))
+        story.append(rec_table)
+
+    # --- CTA block at the end ---
+    story.append(Spacer(1, 10))
+    cta_inner = [
+        [Paragraph("<b>Próximo passo</b>", ParagraphStyle(
+            "ctaTitle", fontName="Helvetica-Bold", fontSize=12,
+            textColor=colors.white, leading=15,
+        ))],
+        [Paragraph(
+            "Agende uma <b>Sessão Estratégica gratuita</b> com a equipa PontiScore "
+            "e receba um plano de crescimento personalizado para a sua empresa.",
+            ParagraphStyle(
+                "ctaBody", fontName="Helvetica", fontSize=10,
+                textColor=colors.white, leading=14,
+            ),
+        )],
+        [Paragraph(
+            "Contacto: <b>contacto@pontiscore.pt</b>  •  <b>+351 961 472 598</b>  •  "
+            "<b>www.pontiscore.pt</b>",
+            ParagraphStyle(
+                "ctaCta", fontName="Helvetica", fontSize=9.5,
+                textColor=C_BRAND_TERTIARY, leading=13, spaceBefore=6,
+            ),
+        )],
+    ]
+    cta_box = Table([[c] for c in cta_inner], colWidths=[CONTENT_W])
+    cta_box.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, -1), C_INK),
+        ("LEFTPADDING", (0, 0), (-1, -1), 18),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 18),
+        ("TOPPADDING", (0, 0), (0, 0), 14),
+        ("BOTTOMPADDING", (0, -1), (-1, -1), 14),
+        ("TOPPADDING", (0, 1), (-1, 1), 2),
+        ("TOPPADDING", (0, 2), (-1, 2), 2),
+        ("ROUNDEDCORNERS", [10, 10, 10, 10]),
+    ]))
+    story.append(KeepTogether(cta_box))
+
+    story.append(Spacer(1, 12))
+    story.append(Paragraph(
+        "Este relatório é orientativo e baseia-se nas respostas fornecidas ao "
+        "questionário PontiScore. Não substitui uma consultoria personalizada.",
+        S_QUOTE,
+    ))
+
+    doc.build(story, onFirstPage=draw_page_chrome, onLaterPages=draw_page_chrome)
     return buf.getvalue()
 
 

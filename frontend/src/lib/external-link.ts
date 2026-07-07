@@ -18,9 +18,22 @@
  *   3b. (top-level context) window.location.assign(url) — safe: no iframe to lose
  */
 export function openExternal(url: string): void {
+  // Try to open in a new tab. NOTE: we intentionally do NOT pass "noopener" in the
+  // features string here — Chromium (spec-compliant) returns `null` from
+  // `window.open` when `noopener` is set, even on success, which would make the
+  // truthy check below always fail and destructively fall through. Instead we
+  // null out `opener` on the returned WindowProxy for the same security
+  // guarantee, without losing our success signal.
   try {
-    const win = window.open(url, "_blank", "noopener,noreferrer");
-    if (win) return;
+    const win = window.open(url, "_blank");
+    if (win) {
+      try {
+        (win as Window & { opener: unknown }).opener = null;
+      } catch {
+        /* cross-origin — the new window is already isolated */
+      }
+      return;
+    }
   } catch {
     /* swallow — sandboxed iframes throw */
   }
