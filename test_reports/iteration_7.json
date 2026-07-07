@@ -1,0 +1,35 @@
+{
+  "summary": "Frontend-only regression test for social footer icon fix. All 3 social icons (Instagram, Facebook, LinkedIn) now open successfully in a new tab via the global click delegation in main.tsx + openExternal fallback chain in lib/external-link.ts. No more popup-blocker/iframe blocking. Internal react-router links (Privacy, Terms) and mailto (Contacto) remain unaffected — regex in the global handler correctly excludes mailto:/tel:/# and only intercepts anchors with target='_blank'. rel='noopener noreferrer' present on all 3 social anchors.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [],
+    "react_native_issues": []
+  },
+  "test_report_links": [
+    "Playwright inline scripts executed against https://sme-health-check.preview.emergentagent.com/",
+    "Results: 3/3 social links opened new tabs with correct target domains"
+  ],
+  "test_results_detail": {
+    "footer-instagram-link": "OPENED new tab -> https://www.instagram.com/accounts/login/?next=...pontiscore... (Instagram requires login to view profiles; not app responsibility)",
+    "footer-facebook-link": "OPENED new tab -> https://www.facebook.com/PontisCore/ (real profile)",
+    "footer-linkedin-link": "OPENED new tab -> https://www.linkedin.com/in/pontiscore (LinkedIn login/join page since not signed-in; also expected)",
+    "footer-privacy-link": "Internal SPA nav -> /privacidade OK (not intercepted)",
+    "footer-terms-link": "Internal SPA nav -> /termos OK (not intercepted)",
+    "footer-contact-link": "mailto:contacto@pontiscore.pt correctly ignored by global handler (no target=_blank + regex mailto: guard)"
+  },
+  "action_items": [],
+  "critical_code_review_comments": [
+    "openExternal fallback chain in /app/frontend/src/lib/external-link.ts is correct: window.open -> window.top.location.assign -> window.location.assign, all wrapped in try/catch for sandboxed contexts.",
+    "Global delegation in /app/frontend/src/main.tsx correctly filters: only left-click, no modifier keys, only a[target=_blank], ignores mailto:/tel:/# — internal react-router <Link> components are untouched.",
+    "All 3 social anchors have rel='noopener noreferrer' (best-practice satisfied)."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "not tested (frontend-only request)", "frontend": "100% (6/6 assertions passed: 3 social opens + 2 internal routes + 1 mailto guard)"},
+  "seed_data_creation": "None",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Bug fix verified end-to-end via Playwright: social icon clicks now escape the sandboxed preview iframe / popup blocker through the global delegation. No further work required on this fix. E2E quiz/lead flow and backend pytest were NOT re-run in this iteration (out of scope per 'frontend only' testing_type); reuse iteration_5/iteration_6 reports for those.",
+  "rca_of_issue": "ROOT CAUSE: When the app is embedded in the Emergent preview iframe, the browser silently swallows target='_blank' navigations because window.open is denied at the sandbox level for direct anchor clicks. FIX: A global capture-phase click delegator in main.tsx intercepts anchor clicks with target='_blank', calls window.open explicitly from within the user-gesture stack (which is allowed), and falls back to window.top.location.assign() then window.location.assign() if popups are still blocked. Verified: all 3 social icons open in new tabs from the preview URL."
+}

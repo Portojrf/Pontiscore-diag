@@ -8,10 +8,35 @@ type Props = {
   variant?: "light" | "dark";
 };
 
+const SOCIALS = [
+  {
+    name: "Instagram",
+    href: "https://www.instagram.com/pontiscore/",
+    Icon: Instagram,
+    testId: "footer-instagram-link",
+  },
+  {
+    name: "Facebook",
+    href: "https://facebook.com/pontiscore",
+    Icon: Facebook,
+    testId: "footer-facebook-link",
+  },
+  {
+    name: "LinkedIn",
+    href: "https://www.linkedin.com/in/pontiscore",
+    Icon: Linkedin,
+    testId: "footer-linkedin-link",
+  },
+] as const;
+
 /**
  * Discreet legal footer used across every public page.
  * Kept intentionally simple so the same block can be re-used inside a WordPress
  * shortcode/plugin build without extra dependencies.
+ *
+ * External-link resilience (popup blockers / sandboxed preview iframes) is
+ * handled by the global click delegation in `main.tsx`, so anchors here just
+ * need the correct `href` + `target="_blank"` + `rel`.
  */
 export default function Footer({ variant = "light" }: Props) {
   const year = new Date().getFullYear();
@@ -40,42 +65,20 @@ export default function Footer({ variant = "light" }: Props) {
           </li>
         </ul>
         <ul className="footer__socials" aria-label="Redes sociais">
-          <li>
-            <a
-              href="https://www.instagram.com/pontiscore/"
-              target="_blank"
-              rel="noreferrer"
-              className="footer__social"
-              aria-label="Instagram"
-              data-testid="footer-instagram-link"
-            >
-              <Instagram size={16} />
-            </a>
-          </li>
-          <li>
-            <a
-              href="https://facebook.com/pontiscore"
-              target="_blank"
-              rel="noreferrer"
-              className="footer__social"
-              aria-label="Facebook"
-              data-testid="footer-facebook-link"
-            >
-              <Facebook size={16} />
-            </a>
-          </li>
-          <li>
-            <a
-              href="https://www.linkedin.com/in/pontiscore"
-              target="_blank"
-              rel="noreferrer"
-              className="footer__social"
-              aria-label="LinkedIn"
-              data-testid="footer-linkedin-link"
-            >
-              <Linkedin size={16} />
-            </a>
-          </li>
+          {SOCIALS.map(({ name, href, Icon, testId }) => (
+            <li key={name}>
+              <a
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="footer__social"
+                aria-label={name}
+                data-testid={testId}
+              >
+                <Icon size={16} />
+              </a>
+            </li>
+          ))}
         </ul>
         <p className="footer__copy">© {year} PontiScore</p>
       </div>
