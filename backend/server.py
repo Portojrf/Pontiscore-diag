@@ -31,7 +31,7 @@ db = client[os.environ["DB_NAME"]]
 
 RESEND_API_KEY = os.environ.get("RESEND_API_KEY", "").strip()
 RESEND_FROM_EMAIL = os.environ.get("RESEND_FROM_EMAIL", "PontiScore <onboarding@resend.dev>")
-ADMIN_EMAIL = os.environ.get("ADMIN_EMAIL", "Pontiscore@gmail.com")
+ADMIN_EMAIL = os.environ.get("ADMIN_EMAIL", "contacto@pontiscore.pt")
 
 if RESEND_API_KEY:
     resend.api_key = RESEND_API_KEY

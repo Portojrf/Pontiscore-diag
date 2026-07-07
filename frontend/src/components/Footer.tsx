@@ -1,3 +1,4 @@
+import { Facebook, Instagram, Linkedin } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import "./Footer.css";
@@ -30,11 +31,49 @@ export default function Footer({ variant = "light" }: Props) {
           </li>
           <li>
             <a
-              href="mailto:Pontiscore@gmail.com"
+              href="mailto:contacto@pontiscore.pt"
               className="footer__link"
               data-testid="footer-contact-link"
             >
               Contacto
+            </a>
+          </li>
+        </ul>
+        <ul className="footer__socials" aria-label="Redes sociais">
+          <li>
+            <a
+              href="https://www.instagram.com/pontiscore/"
+              target="_blank"
+              rel="noreferrer"
+              className="footer__social"
+              aria-label="Instagram"
+              data-testid="footer-instagram-link"
+            >
+              <Instagram size={16} />
+            </a>
+          </li>
+          <li>
+            <a
+              href="https://facebook.com/pontiscore"
+              target="_blank"
+              rel="noreferrer"
+              className="footer__social"
+              aria-label="Facebook"
+              data-testid="footer-facebook-link"
+            >
+              <Facebook size={16} />
+            </a>
+          </li>
+          <li>
+            <a
+              href="https://www.linkedin.com/in/pontiscore"
+              target="_blank"
+              rel="noreferrer"
+              className="footer__social"
+              aria-label="LinkedIn"
+              data-testid="footer-linkedin-link"
+            >
+              <Linkedin size={16} />
             </a>
           </li>
         </ul>

@@ -1,0 +1,31 @@
+{
+  "summary": "Editorial/legal update verified end-to-end. /privacidade (mobile 390x844): section 1 explicitly mentions 'Jorge Fonseca' + 'pessoa singular' + 3 base contacts (email contacto@pontiscore.pt, phone +351 961 472 598, website www.pontiscore.pt) followed by the italic dev-project note (morada/NIF/DPO 'serão acrescentados... antes da publicação oficial'). Section 9 uses contacto@pontiscore.pt (no gmail). Section 13 Contactos lists the 6 official contacts with correct hrefs (mailto, tel, https://www.pontiscore.pt, IG https://www.instagram.com/pontiscore/, FB https://facebook.com/pontiscore, LinkedIn https://www.linkedin.com/in/pontiscore). Outside the informational italic note: count DPO=0, Encarregado=1 (note), morada=1 (note), NIF=1 (note). Zero occurrences of 'Pontiscore@gmail.com'. /termos: intro states 'projeto em fase de desenvolvimento' + 'Jorge Fonseca, na qualidade de pessoa singular'; section 10 'Lei aplicável' contains 'lei portuguesa' and NO mention of 'Comarca de Lisboa' or 'foro'; section 11 Contactos lists the 6 official contacts (hrefs verified via DOM query). Footer verified on /privacidade, /termos and /obrigado: mailto:contacto@pontiscore.pt on footer-contact-link, and footer-instagram-link/footer-facebook-link/footer-linkedin-link with the correct social URLs. Backend .env has ADMIN_EMAIL=contacto@pontiscore.pt and server.py uses it as default (grep for 'Pontiscore@gmail.com' returns 0 matches). Regression: pytest 21/21 green (test_editorial_pt 6, test_pontiscore_api 10, test_rgpd 5). Full E2E on mobile viewport (Landing → landing-start-button → 10 x question-option-sim → /resultado/:id → fill name/company/email → tick lead-privacy-checkbox → submit → /obrigado) completes without errors and lands on the ThankYou screen with the full footer (3 legal + 3 social links).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [],
+    "react_native_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_pontiscore_api.py",
+    "/app/backend/tests/test_editorial_pt.py",
+    "/app/backend/tests/test_rgpd.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "Nothing blocking. Editorial changes match the request exactly (Jorge Fonseca as pessoa singular, contact set contacto@pontiscore.pt / +351 961 472 598 / www.pontiscore.pt / IG-FB-LinkedIn @pontiscore, dev-project note in italics, no DPO/morada/NIF outside the note, no foro/Comarca de Lisboa in Terms § 10, footer-contact-link now points to mailto:contacto@pontiscore.pt, backend ADMIN_EMAIL updated).",
+    "Resend still off (RESEND_API_KEY blank) → email_sent=false on POST /api/lead. Expected per PRD; add the key in production when ready."
+  ],
+  "critical_code_review_comments": [
+    "This app is a React SPA (Vite + react-router) — NOT a React Native/Expo app despite the environment scaffolding. All checks use HTML/DOM selectors accordingly.",
+    "server.py still uses deprecated @app.on_event('shutdown') (pre-existing, non-blocking).",
+    "Landing renders both landing-start-button (mobile sticky CTA) and landing-start-button-desktop (desktop hero button); on mobile viewport only the mobile one is visible, as expected."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "100% (21/21 pytest)", "frontend": "100% (all 3 pages editorial checks green + E2E lands on /obrigado + footer social links present on every page)"},
+  "seed_data_creation": "1 diagnostic + 1 lead created during E2E (name/company prefixed TEST_Edit / TEST_Co, email test_editorial@example.com); trivial to clean up if needed.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Editorial content lives in /app/frontend/src/pages/Privacy.tsx and /app/frontend/src/pages/Terms.tsx; the informational italic note is intentionally the ONLY place DPO/morada/NIF appear. Footer is rendered on every route (verified on /, /diagnostico, /resultado/:id, /obrigado, /privacidade, /termos). Backend regression suite: pytest /app/backend/tests/ (21 tests). Landing mobile CTA testid is 'landing-start-button' (not 'start-cta'). Backend ADMIN_EMAIL now defaults to contacto@pontiscore.pt inside server.py as well, so removing it from .env does not reintroduce the old gmail address."
+}

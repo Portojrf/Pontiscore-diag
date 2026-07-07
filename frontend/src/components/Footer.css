@@ -31,6 +31,37 @@
   margin: 0;
 }
 
+.footer__socials {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-sm);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.footer__social {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: inherit;
+  transition: background 150ms, color 150ms;
+  text-decoration: none;
+}
+
+.footer__social:hover {
+  background: var(--c-surface-secondary);
+  color: var(--c-brand);
+}
+
+.footer--dark .footer__social:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--c-brand-tertiary);
+}
+
 .footer__link {
   color: inherit;
   text-decoration: none;

@@ -11,12 +11,21 @@ export default function Terms() {
         Os presentes Termos de Utilização regulam o acesso e a utilização
         da plataforma <strong>PontiScore</strong>, disponibilizada como
         ferramenta de <strong>autoavaliação</strong> gratuita da presença
-        digital de pequenas e médias empresas.
+        digital de pequenas e médias empresas. O PontiScore é atualmente
+        um projeto em fase de desenvolvimento, conduzido por
+        <strong> Jorge Fonseca</strong>, na qualidade de pessoa singular.
       </p>
       <p>
         Ao utilizar a plataforma, o utilizador declara ter lido, compreendido
         e aceite estes Termos. Caso não concorde com qualquer um dos pontos
         aqui descritos, deverá abster-se de utilizar o serviço.
+      </p>
+      <p>
+        <em>
+          Nota: elementos como morada oficial, NIF ou outros dados de
+          entidade constituída serão acrescentados nestes Termos, caso
+          aplicáveis, antes da publicação oficial.
+        </em>
       </p>
 
       <h2>1. Natureza do serviço</h2>
@@ -53,22 +62,22 @@ export default function Terms() {
         <li>Fornecer informações verdadeiras e precisas nos formulários;</li>
         <li>Utilizar a plataforma apenas para fins lícitos;</li>
         <li>Não realizar tentativas de engenharia inversa, extração em massa de dados ou compromisso da segurança da plataforma;</li>
-        <li>Respeitar os direitos de propriedade intelectual da PontiScore.</li>
+        <li>Respeitar os direitos de propriedade intelectual do PontiScore.</li>
       </ul>
 
       <h2>5. Propriedade intelectual</h2>
       <p>
         Todos os conteúdos da plataforma, incluindo textos, gráficos,
         modelos de scoring, lógica de recomendações, marca e identidade
-        visual, são propriedade da PontiScore ou dos respetivos titulares
-        e estão protegidos pela legislação de propriedade intelectual
-        aplicável. É permitida a utilização do relatório recebido para
-        fins internos do utilizador.
+        visual, são propriedade do responsável pelo projeto PontiScore ou
+        dos respetivos titulares e estão protegidos pela legislação de
+        propriedade intelectual aplicável. É permitida a utilização do
+        relatório recebido para fins internos do utilizador.
       </p>
 
       <h2>6. Disponibilidade do serviço</h2>
       <p>
-        A PontiScore envida os melhores esforços para manter a plataforma
+        O PontiScore envida os melhores esforços para manter a plataforma
         disponível, mas não garante disponibilidade contínua ou isenta de
         erros. Podem ocorrer interrupções técnicas para manutenção,
         atualizações ou por motivos alheios à nossa vontade.
@@ -76,10 +85,10 @@ export default function Terms() {
 
       <h2>7. Limitação de responsabilidade</h2>
       <p>
-        Nos limites máximos permitidos pela lei aplicável, a PontiScore
-        não será responsável por danos indiretos, lucros cessantes ou
-        perdas comerciais decorrentes da utilização ou impossibilidade
-        de utilização da plataforma ou do relatório gerado.
+        Nos limites máximos permitidos pela lei aplicável, o responsável
+        pelo projeto PontiScore não será responsável por danos indiretos,
+        lucros cessantes ou perdas comerciais decorrentes da utilização
+        ou impossibilidade de utilização da plataforma ou do relatório gerado.
       </p>
 
       <h2>8. Proteção de dados</h2>
@@ -92,24 +101,31 @@ export default function Terms() {
 
       <h2>9. Alterações aos Termos</h2>
       <p>
-        A PontiScore reserva-se o direito de alterar estes Termos a
-        qualquer momento. As alterações entram em vigor com a publicação
-        da nova versão nesta página. A utilização continuada da plataforma
-        após a publicação significa a aceitação dos Termos revistos.
+        Reservamo-nos o direito de alterar estes Termos a qualquer momento.
+        As alterações entram em vigor com a publicação da nova versão nesta
+        página. A utilização continuada da plataforma após a publicação
+        significa a aceitação dos Termos revistos.
       </p>
 
-      <h2>10. Lei aplicável e foro</h2>
+      <h2>10. Lei aplicável</h2>
       <p>
-        Os presentes Termos regem-se pela lei portuguesa. Para a resolução
-        de qualquer litígio dele emergente, as partes elegem, com renuncia
-        a qualquer outro, o foro da Comarca de Lisboa.
+        Os presentes Termos regem-se pela <strong>lei portuguesa</strong>.
+        Eventuais litígios serão resolvidos nos termos da legislação em vigor
+        em Portugal.
       </p>
 
-      <h2>11. Contacto</h2>
+      <h2>11. Contactos</h2>
       <p>
-        Para quaisquer questões relacionadas com estes Termos, contacte-nos
-        através de <a href="mailto:Pontiscore@gmail.com">Pontiscore@gmail.com</a>.
+        Para quaisquer questões relacionadas com estes Termos:
       </p>
+      <ul>
+        <li>Email: <a href="mailto:contacto@pontiscore.pt">contacto@pontiscore.pt</a></li>
+        <li>Telefone: <a href="tel:+351961472598">+351 961 472 598</a></li>
+        <li>Website: <a href="https://www.pontiscore.pt" target="_blank" rel="noreferrer">www.pontiscore.pt</a></li>
+        <li>Instagram: <a href="https://www.instagram.com/pontiscore/" target="_blank" rel="noreferrer">@pontiscore</a></li>
+        <li>Facebook: <a href="https://facebook.com/pontiscore" target="_blank" rel="noreferrer">facebook.com/pontiscore</a></li>
+        <li>LinkedIn: <a href="https://www.linkedin.com/in/pontiscore" target="_blank" rel="noreferrer">linkedin.com/in/pontiscore</a></li>
+      </ul>
     </LegalPage>
   );
 }

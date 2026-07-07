@@ -8,23 +8,38 @@ export default function Privacy() {
       eyebrow="POLÍTICA DE PRIVACIDADE"
     >
       <p>
-        A presente Política de Privacidade descreve a forma como a
+        A presente Política de Privacidade descreve a forma como o
         <strong> PontiScore</strong> (adiante <strong>“PontiScore”</strong>,
-        <strong> “nós”</strong>) recolhe, utiliza, conserva e protege os
-        dados pessoais dos utilizadores que interagem com a plataforma
-        de diagnóstico digital disponível em <a href="/">pontiscore.pt</a>.
+        <strong> “nós”</strong>) — projeto em fase de desenvolvimento
+        conduzido por <strong>Jorge Fonseca</strong>, pessoa singular —
+        recolhe, utiliza, conserva e protege os dados pessoais dos
+        utilizadores que interagem com a plataforma de diagnóstico digital
+        disponível em <a href="https://www.pontiscore.pt" target="_blank" rel="noreferrer">www.pontiscore.pt</a>.
       </p>
       <p>
         Cumprimos integralmente o Regulamento (UE) 2016/679 (“<strong>RGPD</strong>”),
         a Lei n.º 58/2019, de 8 de agosto, e demais legislação portuguesa
-        aplicável em matéria de protecção de dados pessoais.
+        aplicável em matéria de proteção de dados pessoais.
       </p>
 
       <h2>1. Responsável pelo tratamento</h2>
       <p>
-        O responsável pelo tratamento dos seus dados pessoais é a
-        <strong> PontiScore</strong>, contactável através do email
-        <a href="mailto:Pontiscore@gmail.com"> Pontiscore@gmail.com</a>.
+        O responsável pelo tratamento dos seus dados pessoais é
+        <strong> Jorge Fonseca</strong>, na qualidade de pessoa singular
+        responsável pelo projeto PontiScore, contactável através dos seguintes meios:
+      </p>
+      <ul>
+        <li>Email: <a href="mailto:contacto@pontiscore.pt">contacto@pontiscore.pt</a></li>
+        <li>Telefone: <a href="tel:+351961472598">+351 961 472 598</a></li>
+        <li>Website: <a href="https://www.pontiscore.pt" target="_blank" rel="noreferrer">www.pontiscore.pt</a></li>
+      </ul>
+      <p>
+        <em>
+          Nota: o PontiScore encontra-se em fase de desenvolvimento e não
+          existe atualmente uma entidade constituída. Elementos como morada
+          fiscal, NIF ou Encarregado de Proteção de Dados serão acrescentados
+          nesta Política, caso aplicáveis, antes da publicação oficial.
+        </em>
       </p>
 
       <h2>2. Dados pessoais recolhidos</h2>
@@ -72,10 +87,10 @@ export default function Privacy() {
 
       <h2>7. Partilha com terceiros</h2>
       <p>
-        A PontiScore não vende nem cede os seus dados a terceiros. Podemos
+        O PontiScore não vende nem cede os seus dados a terceiros. Podemos
         recorrer a subcontratantes (por exemplo, plataforma de envio de
-        email transacional) que actuam exclusivamente por conta e sob
-        instruções da PontiScore, no estrito cumprimento do RGPD.
+        email transacional) que atuam exclusivamente por conta e sob
+        instruções do responsável pelo tratamento, no estrito cumprimento do RGPD.
       </p>
 
       <h2>8. Direitos do titular dos dados</h2>
@@ -94,7 +109,7 @@ export default function Privacy() {
       <h2>9. Como exercer os seus direitos</h2>
       <p>
         Para exercer qualquer um dos direitos acima, envie um email para
-        <a href="mailto:Pontiscore@gmail.com"> Pontiscore@gmail.com</a>,
+        <a href="mailto:contacto@pontiscore.pt"> contacto@pontiscore.pt</a>,
         indicando o direito que pretende exercer. Poderemos solicitar
         informação adicional necessária para confirmar a sua identidade.
         Comprometemo-nos a responder no prazo máximo de 30 dias.
@@ -122,6 +137,17 @@ export default function Privacy() {
         é sempre a publicada nesta página, com a respetiva data de
         atualização indicada no topo.
       </p>
+
+      <h2>13. Contactos</h2>
+      <p>Para qualquer questão relativa ao tratamento dos seus dados pessoais:</p>
+      <ul>
+        <li>Email: <a href="mailto:contacto@pontiscore.pt">contacto@pontiscore.pt</a></li>
+        <li>Telefone: <a href="tel:+351961472598">+351 961 472 598</a></li>
+        <li>Website: <a href="https://www.pontiscore.pt" target="_blank" rel="noreferrer">www.pontiscore.pt</a></li>
+        <li>Instagram: <a href="https://www.instagram.com/pontiscore/" target="_blank" rel="noreferrer">@pontiscore</a></li>
+        <li>Facebook: <a href="https://facebook.com/pontiscore" target="_blank" rel="noreferrer">facebook.com/pontiscore</a></li>
+        <li>LinkedIn: <a href="https://www.linkedin.com/in/pontiscore" target="_blank" rel="noreferrer">linkedin.com/in/pontiscore</a></li>
+      </ul>
     </LegalPage>
   );
 }
