@@ -11,7 +11,7 @@ export default function ThankYou() {
     <main className="ty" data-testid="thankyou-screen">
       <div className="ty__content">
         <div className="ty__icon">
-          <Check size={48} strokeWidth={3} />
+          <Check size={44} strokeWidth={3} />
         </div>
         <h1 className="ty__title">Obrigado!</h1>
         <p className="ty__subtitle">
@@ -20,7 +20,7 @@ export default function ThankYou() {
         </p>
 
         <div className="ty__info">
-          <Mail size={18} color="var(--c-brand-tertiary)" />
+          <Mail size={18} color="var(--c-brand)" />
           <p>Verifique o seu email — o relatório detalhado em PDF está a caminho.</p>
         </div>
 
@@ -33,9 +33,7 @@ export default function ThankYou() {
           Voltar ao início
         </button>
       </div>
-      <div className="ty__footer-wrap">
-        <Footer variant="dark" />
-      </div>
+      <Footer />
     </main>
   );
 }

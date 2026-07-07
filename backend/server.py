@@ -17,9 +17,10 @@ from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import cm, mm
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_LEFT, TA_CENTER
+from reportlab.lib.utils import ImageReader
 from reportlab.platypus import (
     SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak,
-    KeepTogether, Flowable,
+    KeepTogether,
 )
 
 import resend
@@ -231,41 +232,69 @@ def build_pdf(result: dict, lead: Optional[dict] = None) -> bytes:
     """
     buf = io.BytesIO()
 
-    # ----- Palette (mirrors the web app tokens) -----
-    C_BRAND = colors.HexColor("#3A5A40")
-    C_BRAND_SECONDARY = colors.HexColor("#588157")
-    C_BRAND_TERTIARY = colors.HexColor("#A3B18A")
-    C_WARNING = colors.HexColor("#DDA15E")
-    C_ERROR = colors.HexColor("#9C4A3B")
-    C_INK = colors.HexColor("#1A1C18")
-    C_MUTED = colors.HexColor("#3F4941")
-    C_SURFACE_3 = colors.HexColor("#E7EAE6")
-    C_BORDER = colors.HexColor("#E1E3DF")
+    # ----- Palette (mirrors the new web app tokens: blue + green + orange) -----
+    C_BRAND = colors.HexColor("#1B3A8B")        # navy blue (logo, titles)
+    C_CTA = colors.HexColor("#16A34A")          # institutional green (positive indicators)
+    C_CTA_SOFT = colors.HexColor("#DCFCE7")
+    C_ORANGE = colors.HexColor("#F17E1A")       # detail accent
+    C_ORANGE_SOFT = colors.HexColor("#FEF3E7")
+    C_ERROR = colors.HexColor("#DC2626")
+    C_INK = colors.HexColor("#0F172A")
+    C_MUTED = colors.HexColor("#475569")
+    C_SURFACE_3 = colors.HexColor("#E2E8F0")
+    C_BORDER = colors.HexColor("#E2E8F0")
 
     PAGE_W, PAGE_H = A4
-    HEADER_H = 18 * mm
+    HEADER_H = 22 * mm
     FOOTER_H = 16 * mm
     LEFT = 1.6 * cm
     RIGHT = 1.6 * cm
     CONTENT_W = PAGE_W - LEFT - RIGHT
 
-    # ----- Per-page decorations (header strip + footer with contacts) -----
+    # ----- Logo path -----
+    LOGO_PATH = os.path.join(os.path.dirname(__file__), "logo-pontiscore.png")
+    _logo_reader = None
+    try:
+        if os.path.exists(LOGO_PATH):
+            _logo_reader = ImageReader(LOGO_PATH)
+    except Exception:
+        _logo_reader = None
+
+    # ----- Per-page decorations: white header with logo + tagline, discreet footer -----
     def draw_page_chrome(canv, _doc):
         canv.saveState()
-        # Header strip
+
+        # Logo (left)
+        if _logo_reader is not None:
+            try:
+                iw, ih = _logo_reader.getSize()
+                target_h = 14 * mm
+                target_w = target_h * (iw / ih) if ih else target_h
+                canv.drawImage(
+                    _logo_reader,
+                    LEFT,
+                    PAGE_H - HEADER_H + (HEADER_H - target_h) / 2,
+                    width=target_w,
+                    height=target_h,
+                    mask="auto",
+                    preserveAspectRatio=True,
+                )
+            except Exception:
+                pass
+
+        # Tagline (right)
         canv.setFillColor(C_BRAND)
-        canv.rect(0, PAGE_H - HEADER_H, PAGE_W, HEADER_H, stroke=0, fill=1)
-        # Wordmark
-        canv.setFillColor(colors.white)
-        canv.setFont("Helvetica-Bold", 13)
-        canv.drawString(LEFT, PAGE_H - HEADER_H + 6.5 * mm, "PONTISCORE")
-        canv.setFont("Helvetica", 9)
-        canv.setFillColorRGB(1, 1, 1)
+        canv.setFont("Helvetica-Bold", 11)
         canv.drawRightString(
             PAGE_W - RIGHT,
-            PAGE_H - HEADER_H + 6.5 * mm,
+            PAGE_H - HEADER_H + HEADER_H / 2 - 3,
             "Diagnóstico Digital",
         )
+
+        # Thin separator under header
+        canv.setStrokeColor(C_BORDER)
+        canv.setLineWidth(0.6)
+        canv.line(LEFT, PAGE_H - HEADER_H, PAGE_W - RIGHT, PAGE_H - HEADER_H)
 
         # Footer separator + contacts
         canv.setStrokeColor(C_BORDER)
@@ -283,9 +312,6 @@ def build_pdf(result: dict, lead: Optional[dict] = None) -> bytes:
         canv.drawString(LEFT, FOOTER_H - 7 * mm, "© PontiScore — Todos os direitos reservados")
         canv.drawRightString(PAGE_W - RIGHT, FOOTER_H - 7 * mm, f"Página {canv.getPageNumber()}")
 
-        # Faint accent line under the header
-        canv.setFillColor(C_BRAND_TERTIARY)
-        canv.rect(0, PAGE_H - HEADER_H - 2, PAGE_W, 2, stroke=0, fill=1)
         canv.restoreState()
 
     doc = SimpleDocTemplate(
@@ -302,14 +328,14 @@ def build_pdf(result: dict, lead: Optional[dict] = None) -> bytes:
     # ----- Paragraph styles -----
     styles = getSampleStyleSheet()
     S_TITLE = ParagraphStyle("Title", parent=styles["Normal"], fontName="Helvetica-Bold",
-                             fontSize=22, textColor=C_INK, leading=26, spaceAfter=4)
+                             fontSize=24, textColor=C_BRAND, leading=28, spaceAfter=4)
     S_SUBTITLE = ParagraphStyle("Subtitle", parent=styles["Normal"], fontName="Helvetica",
                                 fontSize=11, textColor=C_MUTED, leading=14, spaceAfter=14)
     S_EYEBROW = ParagraphStyle("Eyebrow", parent=styles["Normal"], fontName="Helvetica-Bold",
-                               fontSize=8.5, textColor=C_BRAND, leading=10,
+                               fontSize=8.5, textColor=C_CTA, leading=10,
                                spaceAfter=6, spaceBefore=4)
     S_H2 = ParagraphStyle("H2", parent=styles["Normal"], fontName="Helvetica-Bold",
-                          fontSize=13, textColor=C_INK, leading=16,
+                          fontSize=14, textColor=C_BRAND, leading=17,
                           spaceBefore=14, spaceAfter=8)
     S_BODY = ParagraphStyle("Body", parent=styles["Normal"], fontName="Helvetica",
                             fontSize=10, textColor=C_MUTED, leading=14)
@@ -333,14 +359,14 @@ def build_pdf(result: dict, lead: Optional[dict] = None) -> bytes:
     S_QUOTE = ParagraphStyle("Quote", parent=styles["Normal"], fontName="Helvetica-Oblique",
                              fontSize=9.5, textColor=C_MUTED, leading=13, spaceBefore=6)
 
-    # ----- Score colour based on value -----
+    # ----- Score colour based on value (green=high, orange=mid, red=low) -----
     total = int(result.get("total_score", 0))
     if total >= 80:
-        score_color = C_BRAND
+        score_color = C_CTA
     elif total >= 60:
-        score_color = C_BRAND_SECONDARY
+        score_color = C_CTA
     elif total >= 40:
-        score_color = C_WARNING
+        score_color = C_ORANGE
     else:
         score_color = C_ERROR
 
@@ -348,8 +374,7 @@ def build_pdf(result: dict, lead: Optional[dict] = None) -> bytes:
     story: List = []
 
     # --- Intro block ---
-    story.append(Paragraph("RELATÓRIO DE DIAGNÓSTICO", S_EYEBROW))
-    story.append(Paragraph("O seu Diagnóstico Digital", S_TITLE))
+    story.append(Paragraph("Relatório de Diagnóstico Digital", S_TITLE))
     if lead:
         prep = f"Preparado para <b>{lead.get('name','')}</b> — {lead.get('company','')}"
         story.append(Paragraph(prep, S_SUBTITLE))
@@ -393,11 +418,11 @@ def build_pdf(result: dict, lead: Optional[dict] = None) -> bytes:
         pct = max(0, min(100, int(p["score"])))
         fill_w = bar_track_w * (pct / 100.0) if pct > 0 else 0.01
         if pct >= 75:
-            bar_color = C_BRAND
+            bar_color = C_CTA
         elif pct >= 50:
-            bar_color = C_BRAND_SECONDARY
+            bar_color = C_CTA
         elif pct >= 25:
-            bar_color = C_WARNING
+            bar_color = C_ORANGE
         else:
             bar_color = C_ERROR
 
@@ -485,12 +510,12 @@ def build_pdf(result: dict, lead: Optional[dict] = None) -> bytes:
         return card
 
     strengths_card = _card(
-        "Pontos Fortes", strengths, "#3A5A40",
-        colors.HexColor("#EEF2EA"), "Ainda sem pontos fortes destacados.",
+        "Pontos Fortes", strengths, "#16A34A",
+        C_CTA_SOFT, "Ainda sem pontos fortes destacados.",
     )
     weakness_card = _card(
-        "Oportunidades de Melhoria", weaknesses, "#DDA15E",
-        colors.HexColor("#FBF3E6"), "Sem áreas críticas identificadas.",
+        "Oportunidades de Melhoria", weaknesses, "#F17E1A",
+        C_ORANGE_SOFT, "Sem áreas críticas identificadas.",
     )
 
     sw_row = Table(
@@ -532,7 +557,7 @@ def build_pdf(result: dict, lead: Optional[dict] = None) -> bytes:
             colWidths=[11 * mm], rowHeights=[11 * mm],
         )
         num_cell.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, -1), C_BRAND),
+            ("BACKGROUND", (0, 0), (-1, -1), C_CTA),
             ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
             ("ALIGN", (0, 0), (-1, -1), "CENTER"),
             ("LEFTPADDING", (0, 0), (-1, -1), 0),
@@ -582,7 +607,7 @@ def build_pdf(result: dict, lead: Optional[dict] = None) -> bytes:
             "<b>www.pontiscore.pt</b>",
             ParagraphStyle(
                 "ctaCta", fontName="Helvetica", fontSize=9.5,
-                textColor=C_BRAND_TERTIARY, leading=13, spaceBefore=6,
+                textColor=C_CTA_SOFT, leading=13, spaceBefore=6,
             ),
         )],
     ]

@@ -1,22 +1,40 @@
 :root {
-  /* Colours */
-  --c-surface: #FAFAFA;
-  --c-on-surface: #1A1C18;
-  --c-surface-secondary: #F2F4F1;
-  --c-on-surface-secondary: #3F4941;
-  --c-surface-tertiary: #E7EAE6;
-  --c-surface-inverse: #1A1C18;
-  --c-on-surface-inverse: #FAFAFA;
-  --c-brand: #3A5A40;
-  --c-brand-strong: #2D4632;
-  --c-brand-secondary: #588157;
-  --c-brand-tertiary: #A3B18A;
+  /* --- Brand palette (new logo-based identity) --- */
+  --c-brand: #1B3A8B;             /* PONTIS blue - primary */
+  --c-brand-strong: #142C6A;      /* darker blue for pressed states */
+  --c-brand-soft: #EEF2FA;        /* very light blue tint */
+  --c-brand-accent: #5AA8E0;      /* bridge water light blue */
+
+  --c-cta: #16A34A;               /* institucional green for CTAs */
+  --c-cta-strong: #15803D;
+  --c-cta-soft: #DCFCE7;
+
+  --c-orange: #F17E1A;            /* logo orange - detail accents only */
+  --c-orange-soft: #FEF3E7;
+
+  --c-warning: #F17E1A;           /* mapped to orange */
+  --c-error: #DC2626;
+  --c-success: var(--c-cta);
+
+  /* --- Surfaces --- */
+  --c-surface: #FFFFFF;
+  --c-surface-secondary: #F8FAFC;
+  --c-surface-tertiary: #E2E8F0;
+  --c-surface-inverse: #0F172A;
+
+  /* --- Text --- */
+  --c-on-surface: #0F172A;
+  --c-on-surface-secondary: #475569;
   --c-on-brand: #FFFFFF;
-  --c-success: #344E41;
-  --c-warning: #DDA15E;
-  --c-error: #9C4A3B;
-  --c-border: #E1E3DF;
-  --c-border-strong: #B8BCB5;
+  --c-on-surface-inverse: #FFFFFF;
+
+  /* --- Borders --- */
+  --c-border: #E2E8F0;
+  --c-border-strong: #CBD5E1;
+
+  /* Legacy aliases kept for backwards compatibility with existing CSS classes */
+  --c-brand-secondary: var(--c-cta);
+  --c-brand-tertiary: var(--c-brand-accent);
 
   /* Spacing */
   --sp-xs: 4px;
@@ -39,9 +57,7 @@
   color-scheme: light;
 }
 
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 html, body, #root {
   margin: 0;
@@ -55,14 +71,8 @@ html, body, #root {
   text-rendering: optimizeLegibility;
 }
 
-body {
-  overscroll-behavior-y: none;
-}
-
-img {
-  max-width: 100%;
-  display: block;
-}
+body { overscroll-behavior-y: none; }
+img { max-width: 100%; display: block; }
 
 button {
   font-family: inherit;
@@ -80,11 +90,8 @@ a:focus-visible {
   outline-offset: 2px;
 }
 
-input {
-  font-family: inherit;
-}
+input { font-family: inherit; }
 
-/* Utility keyframes shared across pages */
 @keyframes ps-fade-in {
   from { opacity: 0; transform: translateY(12px); }
   to   { opacity: 1; transform: translateY(0); }
@@ -100,14 +107,9 @@ input {
   to   { opacity: 1; transform: scale(1); }
 }
 
-@keyframes ps-spin {
-  to { transform: rotate(360deg); }
-}
+@keyframes ps-spin { to { transform: rotate(360deg); } }
 
-.ps-anim-in {
-  animation: ps-fade-in 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-
+.ps-anim-in { animation: ps-fade-in 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 .ps-delay-1 { animation-delay: 100ms; }
 .ps-delay-2 { animation-delay: 200ms; }
 .ps-delay-3 { animation-delay: 320ms; }
@@ -118,7 +120,7 @@ input {
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  border: 3px solid rgba(58, 90, 64, 0.18);
+  border: 3px solid rgba(27, 58, 139, 0.18);
   border-top-color: var(--c-brand);
   animation: ps-spin 0.9s linear infinite;
 }
