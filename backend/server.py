@@ -782,9 +782,19 @@ async def create_lead(payload: LeadCreate):
 
 
 @api_router.get("/leads")
-async def list_leads():
-    leads = await db.leads.find({}, {"_id": 0}).sort("created_at", -1).to_list(1000)
-    return {"leads": leads}
+async def list_leads(skip: int = 0, limit: int = 50):
+    # Bounded pagination — production-safe, no unbounded reads
+    limit = max(1, min(int(limit), 200))
+    skip = max(0, int(skip))
+    cursor = (
+        db.leads.find({}, {"_id": 0})
+        .sort("created_at", -1)
+        .skip(skip)
+        .limit(limit)
+    )
+    leads = await cursor.to_list(limit)
+    total = await db.leads.count_documents({})
+    return {"leads": leads, "total": total, "skip": skip, "limit": limit}
 
 
 app.include_router(api_router)
